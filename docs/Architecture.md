@@ -123,7 +123,8 @@ Frontend dan backend berada dalam satu repositori GitHub yang sama, sejalan deng
 | `react-router-dom` | Routing antar halaman di dalam aplikasi |
 | `axios` | Pemanggilan REST API ke backend dengan format JSON |
 | `tailwindcss` | Utility CSS yang dikonfigurasi mengikuti token warna dan tipografi di Design_System.md |
-| `@fullcalendar/react` beserta plugin bulan | Komponen kalender untuk menampilkan tugas, materi, dan jadwal kuliah |
+| `lucide-react` | Satu satunya sumber ikon di seluruh aplikasi, sesuai Design_System.md Bagian 5 |
+| `@fullcalendar/react` beserta `@fullcalendar/daygrid` | Komponen kalender untuk menampilkan tugas, materi, dan jadwal kuliah, plugin daygrid menyediakan tampilan grid bulanan |
 
 Pengelolaan status sesi login memakai Context API bawaan React, sementara pengambilan data dari backend memakai kombinasi `axios` dan custom hook per fitur yang membungkus `useState` dan `useEffect`. Pendekatan ini dipilih dibanding pustaka manajemen state pihak ketiga karena skala data KelasKu kecil, hanya melayani satu kelas, sehingga kebutuhan caching atau sinkronisasi data yang rumit belum diperlukan pada rilis 1.0.
 

@@ -47,6 +47,7 @@ npm test                   # menjalankan unit test Vitest yang cakupannya terbat
 npm install
 npm run dev                # menjalankan Vite dev server
 npm run build               # membuat build produksi
+npm run lint                # menjalankan ESLint
 npm test                    # menjalankan unit test Vitest yang cakupannya terbatas
 ```
 
