@@ -1,0 +1,27 @@
+const express = require('express');
+const cors = require('cors');
+const errorHandler = require('./middleware/errorHandler');
+
+const app = express();
+
+// Daftar origin yang diizinkan — localhost untuk pengembangan lokal,
+// ALLOWED_ORIGIN dari env untuk domain produksi Vercel
+const allowedOrigins = [
+  'http://localhost:5173',
+  process.env.ALLOWED_ORIGIN,
+].filter(Boolean); // saring nilai kosong atau undefined
+
+app.use(cors({ origin: allowedOrigins }));
+app.use(express.json());
+
+// Rute sementara untuk memverifikasi server berjalan dan basis data terhubung
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
+// Rute modul fitur didaftarkan satu per satu saat modulnya dibangun (Fase 3)
+// Jangan tambahkan rute modul di sini sebelum waktunya
+
+app.use(errorHandler);
+
+module.exports = app;
