@@ -31,14 +31,14 @@ KelasKu beroperasi dalam arsitektur tiga lapis klasik yang terbagi ke dalam empa
 **Lapisan Klien (Peramban)**
 Aplikasi React yang dirender penuh di peramban pengguna, baik di laptop maupun ponsel, memakai peramban modern seperti Chrome, Edge, Firefox, atau Safari versi terbaru, tanpa pemasangan aplikasi tambahan apa pun.
 
-**Lapisan Hosting Frontend (Vercel)**
+**Lapisan Hosting Frontend (Vercel, proyek `kelasku-frontend`)**
 Vercel paket Hobby menghosting berkas statis hasil build Vite, yaitu HTML, CSS, dan JavaScript yang sudah dipaketkan. Repositori GitHub terhubung ke Vercel sehingga setiap perubahan pada cabang utama memicu proses deployment otomatis.
 
-**Lapisan Aplikasi (Render)**
-Express dijalankan sebagai Web Service Node.js versi LTS pada Render paket Free, menangani seluruh logika bisnis, mencakup autentikasi JWT, pemeriksaan hak akses berbasis peran, validasi Zod, algoritma pengacakan kelompok, dan perhitungan kas. Layanan ini berhenti sementara setelah 15 menit tanpa permintaan, dan membutuhkan waktu sekitar beberapa puluh detik untuk aktif kembali ketika menerima permintaan pertama setelah idle.
+**Lapisan Aplikasi (Vercel, proyek `kelasku-backend`, Fungsi Serverless)**
+Express dijalankan sebagai satu Vercel Function pada paket Hobby, menangani seluruh logika bisnis, mencakup autentikasi JWT, pemeriksaan hak akses berbasis peran, validasi Zod, algoritma pengacakan kelompok, dan perhitungan kas. Aplikasi Express tetap ditulis seperti aplikasi Node.js biasa, cukup diekspor sebagai modul dari `src/app.js` (lihat Bagian 5.1), tanpa pembungkus tambahan apa pun, karena Vercel mendukung deployment Express tanpa konfigurasi khusus. Fungsi ini memakai Fluid Compute secara bawaan pada paket Hobby, yang menjaga instance tetap hangat lebih lama dan menekan frekuensi cold start dibanding model Web Service yang mematikan diri sepenuhnya setelah periode tanpa permintaan. Permintaan pertama pada instance yang benar benar dingin tetap mungkin memakan waktu lebih lama dari permintaan biasa, dan ini ditangani lewat indikator pemuatan di frontend (lihat Bagian 9), bukan dihindari sepenuhnya. Batas waktu eksekusi fungsi pada paket Hobby adalah 300 detik, jauh melampaui kebutuhan operasi KelasKu yang paling berat sekalipun, seperti perhitungan rekap kas maupun pengacakan kelompok.
 
 **Lapisan Data (PostgreSQL di Supabase, diakses lewat Prisma)**
-Basis data PostgreSQL dikelola Supabase paket Free dengan batas penyimpanan 500 MB dan kuota egress 5 GB. Backend mengakses basis data secara eksklusif lewat Prisma ORM, dengan dua jenis koneksi berbeda, yaitu Transaction Pooler pada port 6543 untuk kueri aplikasi sehari hari, dan koneksi langsung pada port 5432 yang khusus dipakai saat menjalankan migrasi skema. Layanan Render dan Supabase ditempatkan pada region Singapura agar latensi ke pengguna di Indonesia tetap rendah.
+Basis data PostgreSQL dikelola Supabase paket Free dengan batas penyimpanan 500 MB dan kuota egress 5 GB. Backend mengakses basis data secara eksklusif lewat Prisma ORM, dengan dua jenis koneksi berbeda, yaitu Transaction Pooler pada port 6543 untuk kueri aplikasi sehari hari, dan koneksi langsung pada port 5432 yang khusus dipakai saat menjalankan migrasi skema. Proyek Supabase ditempatkan pada region Singapura, dan region fungsi pada proyek Vercel `kelasku-backend` diatur mengikuti region yang sama (kode region `sin1`, diatur lewat pengaturan Function Regions pada proyek atau lewat berkas `vercel.json`) agar latensi ke pengguna di Indonesia tetap rendah. Paket Hobby membatasi fungsi hanya boleh berjalan di satu region, sehingga pemilihan region ini perlu dipastikan benar sejak awal karena tidak bisa dipecah ke lebih dari satu region seperti pada paket berbayar.
 
 **Lapisan Eksternal (Tautan Google Drive)**
 Materi perkuliahan, lampiran tugas, dan bukti transaksi kas tidak diunggah ke server KelasKu, melainkan disimpan sebagai tautan menuju berkas yang sudah ada di Google Drive pengguna masing masing. KelasKu hanya menyimpan string tautan tersebut di basis data, tanpa integrasi API apa pun ke Google Drive.
@@ -100,7 +100,7 @@ KelasKu/
 └── README.md
 ```
 
-Frontend dan backend berada dalam satu repositori GitHub yang sama, sejalan dengan batasan desain yang menetapkan satu repositori untuk seluruh kode sumber. Masing masing aplikasi tetap dideploy secara terpisah, folder `apps/frontend` diarahkan ke Vercel dan folder `apps/backend` diarahkan ke Render, lewat pengaturan direktori akar pada masing masing layanan hosting.
+Frontend dan backend berada dalam satu repositori GitHub yang sama, sejalan dengan batasan desain yang menetapkan satu repositori untuk seluruh kode sumber. Masing masing aplikasi tetap dideploy secara terpisah lewat dua proyek Vercel yang berbeda pada akun yang sama, folder `apps/frontend` diarahkan ke proyek `kelasku-frontend` dan folder `apps/backend` diarahkan ke proyek `kelasku-backend`, lewat pengaturan direktori akar pada masing masing proyek.
 
 ---
 
@@ -379,7 +379,7 @@ Backend membatasi permintaan lintas origin memakai `cors`, hanya mengizinkan dom
 
 ### Pembatasan Akses Publik ke Basis Data
 
-Karena Prisma terhubung ke PostgreSQL lewat connection string langsung, bukan lewat API klien Supabase, hak akses peran `anon` dan `authenticated` milik Supabase pada seluruh tabel aplikasi dicabut sehingga API otomatis yang disediakan Supabase tidak dapat dipakai siapa pun untuk membaca atau menulis data secara langsung. Satu satunya jalur masuk ke basis data adalah lewat backend Express.
+Karena Prisma terhubung ke PostgreSQL lewat connection string langsung, bukan lewat API klien Supabase, KelasKu tidak pernah memakai API otomatis (Data API atau PostgREST) yang disediakan Supabase. Mekanisme utama untuk memastikan jalur ini benar benar tertutup adalah mematikan pengaturan Enable Data API sejak proyek Supabase dibuat, sehingga PostgREST tidak pernah aktif sama sekali, bukan sekadar dibatasi hak aksesnya belakangan. Sebagai lapisan tambahan, hak akses peran `anon` dan `authenticated` milik Supabase pada tabel yang akan dibuat juga dicabut lewat perintah `ALTER DEFAULT PRIVILEGES`, dan pengaturan Enable RLS on new tables automatically dinyalakan supaya setiap tabel baru hasil migrasi Prisma otomatis mendapat Row Level Security yang menolak akses secara bawaan, tanpa mengganggu Prisma karena peran yang dipakainya untuk koneksi melewati RLS secara default. Ketiga lapisan ini dieksekusi langkah demi langkah di Panduan_Fase1_Provisioning_Layanan.md, termasuk verifikasi ulang setelah tabel pertama benar benar dibuat lewat migrasi Prisma. Dengan seluruh lapisan ini berjalan, satu satunya jalur masuk ke basis data yang benar benar berfungsi adalah lewat backend Express.
 
 ### Pencadangan dan Retensi Data
 
@@ -407,7 +407,7 @@ Beberapa area berikut sengaja belum dibangun pada rilis 1.0, mengikuti batasan y
 
 **Pemindahan Status Tugas Selesai ke Server.** Status Tandai Selesai saat ini tersimpan lokal di peramban, sehingga tidak konsisten antar perangkat. Jika kebutuhan rekap status pengerjaan tugas per anggota muncul di kemudian hari, diperlukan tabel `status_tugas` di server beserta mekanisme identifikasi anggota tanpa mewajibkan mereka membuat akun penuh, misalnya lewat token perangkat yang tersimpan sekali di awal pemakaian.
 
-**Notifikasi di Luar Aplikasi.** Pengingat deadline dan tagihan saat ini hanya tampil di dalam aplikasi. Pengiriman otomatis lewat WhatsApp atau surel memerlukan baik layanan pihak ketiga berbayar maupun mekanisme penjadwalan tugas terpisah, karena Render paket Free tidak mendukung cron job yang berjalan andal tanpa permintaan masuk.
+**Notifikasi di Luar Aplikasi.** Pengingat deadline dan tagihan saat ini hanya tampil di dalam aplikasi. Vercel paket Hobby sebenarnya mendukung Cron Jobs bawaan yang memanggil satu rute Express pada jadwal tertentu, tetapi dibatasi hanya boleh berjalan maksimal sekali sehari dengan ketepatan waktu yang tidak presisi, lebih cocok untuk ringkasan harian daripada pengingat waktu nyata. Pengiriman otomatis lewat WhatsApp atau surel dengan jadwal yang lebih sering atau lebih tepat waktu tetap memerlukan layanan pihak ketiga berbayar atau peningkatan ke paket Vercel berbayar, sehingga belum termasuk cakupan rilis 1.0.
 
 **Ekspor Laporan ke PDF atau Excel.** Struktur data kas dan kelompok sudah cukup lengkap untuk mendukung fitur ekspor di fase berikutnya, tinggal menambahkan modul pembuatan berkas pada backend tanpa mengubah skema data yang sudah ada.
 

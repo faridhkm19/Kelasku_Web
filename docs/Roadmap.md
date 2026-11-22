@@ -44,9 +44,9 @@ Tabel berikut memetakan fase di roadmap ini ke linimasa delapan minggu yang suda
 
 ### Provisioning Layanan
 - [ ] Buat proyek Supabase paket Free, region Singapura, catat `DATABASE_URL` dan `DIRECT_URL`
-- [ ] Cabut hak akses peran `anon` dan `authenticated` pada seluruh tabel aplikasi begitu tabel pertama dibuat, sesuai System_Design.md Bagian 8
-- [ ] Buat Web Service di Render paket Free untuk backend, region Singapura
-- [ ] Hubungkan proyek Vercel paket Hobby ke folder `apps/frontend`
+- [ ] Jalankan `ALTER DEFAULT PRIVILEGES` di Supabase untuk mencabut akses peran `anon` dan `authenticated` secara pre-emptif sebelum tabel pertama dibuat, sesuai System_Design.md Bagian 8 dan Panduan_Fase1_Provisioning_Layanan.md
+- [ ] Buat proyek Vercel paket Hobby `kelasku-backend` untuk backend (fungsi serverless Express), region disamakan dengan Supabase
+- [ ] Hubungkan proyek Vercel paket Hobby `kelasku-frontend` ke folder `apps/frontend`
 - [ ] Simpan seluruh variabel lingkungan (`DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, origin frontend untuk CORS) di pengaturan masing masing layanan, bukan di repositori
 
 ### Inisialisasi Frontend
@@ -73,6 +73,7 @@ Tabel berikut memetakan fase di roadmap ini ke linimasa delapan minggu yang suda
 - [ ] Jalankan migrasi pertama lewat `DIRECT_URL`
 - [ ] Buat skrip seed untuk akun Ketua Kelas pertama, lengkap dengan kewajiban ganti kata sandi awal
 - [ ] Isi data contoh untuk pengembangan lokal, mahasiswa, mata kuliah, dan jadwal, tanpa memakai data pribadi sungguhan
+- [ ] Verifikasi ulang bahwa peran `anon` dan `authenticated` benar benar tidak bisa mengakses tabel yang baru dibuat, melanjutkan langkah pre-emptif di Fase 1 Provisioning Layanan
 
 ---
 
@@ -159,7 +160,7 @@ Tabel berikut memetakan fase di roadmap ini ke linimasa delapan minggu yang suda
 ## Fase 6, Integrasi dan Penanganan Error
 
 - [ ] Hubungkan seluruh hook pengambilan data di frontend ke endpoint backend yang sudah final
-- [ ] Interceptor Axios yang mendeteksi keterlambatan akibat Render baru bangun dari tidur dan menampilkan indikator pemuatan (System_Design.md Bagian 11)
+- [ ] Interceptor Axios yang mendeteksi keterlambatan akibat cold start fungsi backend Vercel dan menampilkan indikator pemuatan (System_Design.md Bagian 11)
 - [ ] Komponen toast untuk pesan kesalahan spesifik per jenis error (System_Design.md Bagian 10)
 - [ ] Dialog konfirmasi pada seluruh tindakan permanen, mengunci kelompok, menonaktifkan mahasiswa, membatalkan pembayaran
 - [ ] Header `Cache-Control: no-store` pada seluruh respons API (System_Design.md Bagian 3.5)
@@ -180,7 +181,7 @@ Tabel berikut memetakan fase di roadmap ini ke linimasa delapan minggu yang suda
 
 - [ ] Jalankan migrasi basis data ke lingkungan produksi Supabase
 - [ ] Masukkan data sesungguhnya kelas 3KA10, mahasiswa, mata kuliah, dan jadwal semester berjalan
-- [ ] Deploy akhir ke Vercel dan Render, pastikan deployment otomatis dari cabang utama berjalan
+- [ ] Deploy akhir ke kedua proyek Vercel (`kelasku-frontend` dan `kelasku-backend`), pastikan deployment otomatis dari cabang utama berjalan untuk keduanya
 - [ ] Verifikasi target performa NFR-6 sampai NFR-9 di lingkungan produksi
 - [ ] Jalankan pencadangan `pg_dump` pertama dan simpan di penyimpanan akses terbatas
 - [ ] Sesi pengenalan singkat kepada Ketua Kelas, PJ Mata Kuliah, dan Bendahara, ditargetkan selesai dalam waktu sekitar 15 menit per peran
@@ -190,7 +191,7 @@ Tabel berikut memetakan fase di roadmap ini ke linimasa delapan minggu yang suda
 ## Fase 9, Pasca Peluncuran
 
 - [ ] Jadwalkan pencadangan manual mingguan sebagai rutinitas tim, bukan sekali jalan
-- [ ] Periksa log Render setiap minggu untuk kesalahan yang belum dilaporkan pengguna
+- [ ] Periksa log fungsi backend di dashboard Vercel setiap minggu untuk kesalahan yang belum dilaporkan pengguna
 - [ ] Tuntaskan satu satunya keputusan terbuka yang tersisa, jenis materi sebagai ENUM tetap, lewat konfirmasi PJ Mata Kuliah
 - [ ] Validasi ulang asumsi yang masih berstatus sementara di SRS, misalnya kesediaan anggota memakai KelasKu secara rutin
 - [ ] Catat permintaan fitur baru dari pemakaian nyata sebagai bahan Architecture.md Bagian 10, bukan langsung dikerjakan di luar rencana rilis 1.0

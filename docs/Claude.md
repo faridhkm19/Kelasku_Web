@@ -13,7 +13,7 @@ Kalau ada perbedaan antara dokumen ini dan Agents.md soal batas kewenangan, Agen
 
 ## 2. Ringkasan Proyek dalam Satu Layar
 
-KelasKu adalah aplikasi web untuk mengelola administrasi kelas 3KA10 di Universitas Gunadarma, 35 mahasiswa, satu kelas, rilis 1.0. Lima modul utamanya Halaman Utama, Data Kelas, Tugas dan Materi, Pembagian Kelompok, dan Kas Kelas, ditambah modul Autentikasi sebagai fondasi. Frontend React dengan Vite, backend Express di atas Node.js, basis data PostgreSQL dikelola Supabase diakses lewat Prisma, seluruhnya berjalan di tingkat gratis Vercel, Render, dan Supabase. Bahasa pemrograman JavaScript biasa di kedua sisi, bukan TypeScript.
+KelasKu adalah aplikasi web untuk mengelola administrasi kelas 3KA10 di Universitas Gunadarma, 35 mahasiswa, satu kelas, rilis 1.0. Lima modul utamanya Halaman Utama, Data Kelas, Tugas dan Materi, Pembagian Kelompok, dan Kas Kelas, ditambah modul Autentikasi sebagai fondasi. Frontend React dengan Vite, backend Express di atas Node.js, basis data PostgreSQL dikelola Supabase diakses lewat Prisma, seluruhnya berjalan di tingkat gratis Vercel dan Supabase, dengan frontend dan backend dideploy sebagai dua proyek Vercel terpisah (`kelasku-frontend` dan `kelasku-backend`, backend sebagai fungsi serverless). Bahasa pemrograman JavaScript biasa di kedua sisi, bukan TypeScript.
 
 ---
 
