@@ -202,7 +202,7 @@ Primary key gabungan pada `(user_id, role)` mencegah peran yang sama tercatat du
 
 ### 3.1 Prisma Client sebagai Singleton
 
-Prisma Client diinisialisasi satu kali saat server menyala dan dipakai ulang di seluruh permintaan, bukan dibuat baru setiap ada permintaan masuk.
+Prisma Client diinisialisasi satu kali per instance fungsi backend yang aktif dan dipakai ulang di seluruh permintaan yang ditangani instance tersebut, bukan dibuat baru setiap ada permintaan masuk.
 
 ```js
 // lib/prisma.js
@@ -213,7 +213,7 @@ const prisma = new PrismaClient();
 module.exports = prisma;
 ```
 
-Seluruh modul mengimpor instance yang sama ini. Pola ini wajib diikuti karena Supabase paket Free membatasi jumlah koneksi ke basis data, dan membuat instance baru di setiap permintaan akan menghabiskan kuota tersebut dengan cepat, terutama saat Render baru aktif dari keadaan tidur dan menerima beberapa permintaan hampir bersamaan.
+Seluruh modul mengimpor instance yang sama ini. Pola ini wajib diikuti karena Supabase paket Free membatasi jumlah koneksi ke basis data, dan membuat instance baru di setiap permintaan akan menghabiskan kuota tersebut dengan cepat, terutama saat fungsi backend baru aktif dari cold start dan menerima beberapa permintaan hampir bersamaan.
 
 ### 3.2 Pemisahan Koneksi Pooler dan Koneksi Langsung
 
@@ -556,7 +556,7 @@ Untuk kegagalan validasi Zod, bentuknya diperluas dengan rincian per kolom.
 |---|---|
 | Status Tandai Selesai tersimpan di local storage, bukan di server | Notifikasi dihitung dua tahap, backend mengembalikan data mentah, frontend menyaring berdasarkan local storage, lihat Bagian 9 |
 | Tidak ada penjadwalan otomatis (cron) di backend | Seluruh perhitungan notifikasi dan rekap kas dilakukan saat permintaan diterima, bukan disiapkan lebih dulu oleh proses latar belakang |
-| Render paket Free tidur setelah 15 menit tanpa permintaan | Tidak ada upaya menjaga server tetap aktif lewat ping buatan, keterlambatan diterima sebagai batasan dan ditangani lewat indikator pemuatan di frontend, bukan dihindari |
+| Fungsi backend Vercel dapat mengalami cold start setelah periode tanpa lalu lintas | Tidak ada upaya menjaga fungsi tetap hangat lewat ping buatan, keterlambatan diterima sebagai batasan dan ditangani lewat indikator pemuatan di frontend, bukan dihindari |
 | Supabase paket Free membatasi penyimpanan 500 MB dan koneksi | Tidak ada fitur unggah berkas, lampiran disimpan sebagai tautan eksternal, dan Prisma Client dipakai sebagai singleton untuk menjaga jumlah koneksi tetap rendah |
 | Data dosen berupa teks bebas, bukan entitas tersendiri | Larangan hapus dosen yang masih mengampu mata kuliah tidak lagi berlaku, dicatat sebagai perubahan cakupan dari SRS awal |
 

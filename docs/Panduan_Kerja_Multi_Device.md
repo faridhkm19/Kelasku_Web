@@ -172,7 +172,7 @@ terpisah ke tempat lain.
 `JWT_SECRET` untuk kebutuhan development boleh satu nilai yang sama
 dipakai seluruh anggota tim di device masing masing, supaya tidak
 membingungkan saat debugging token, tapi nilai ini **tidak pernah**
-sama dengan `JWT_SECRET` yang dipakai di Render untuk production.
+sama dengan `JWT_SECRET` yang dipakai di proyek Vercel `kelasku-backend` untuk production.
 Bagikan nilainya lewat kanal terpisah seperti pesan pribadi, bukan lewat
 git atau dokumen yang ikut ter-commit.
 
@@ -345,7 +345,8 @@ berbeda, masing masing dari `main` yang sudah ter-update.
   pun untuk data yang sudah tersimpan.
 - Riwayat Pull Request, Issues, dan status merge di GitHub, tidak
   terikat device, otomatis sama di mana saja Anda login GitHub.
-- Deployment Vercel dan Render, berjalan di cloud, tidak terikat device
-  mana yang mem-push.
+- Deployment kedua proyek Vercel (`kelasku-frontend` dan
+  `kelasku-backend`), berjalan di cloud, tidak terikat device mana yang
+  mem-push.
 - Sesi login aplikasi KelasKu di browser, ini memang per device atau
   peramban, wajar kalau harus login ulang di device baru.

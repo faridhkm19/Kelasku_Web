@@ -19,7 +19,7 @@ Tim pengembang yang terlibat dalam proyek ini terdiri dari Valentino H. Tampubol
 - Merencanakan dan mendefinisikan fitur yang akan dibangun sebelum implementasi dimulai
 - Memvalidasi hasil kuesioner anggota dan pengurus kelas terhadap kebutuhan teknis yang akan dibangun
 - Merancang alur kerja digital yang memetakan proses pengelolaan kelas yang sebelumnya berjalan lewat grup WhatsApp, dokumen Word atau Excel, dan buku catatan manual, ke dalam fitur dan status di sistem
-- Memilih teknologi yang dipakai pada setiap lapisan, yaitu React dengan Vite di sisi antarmuka, Express dengan Prisma dan PostgreSQL di sisi server dan data, serta Vercel, Render, dan Supabase sebagai penyedia layanan
+- Memilih teknologi yang dipakai pada setiap lapisan, yaitu React dengan Vite di sisi antarmuka, Express dengan Prisma dan PostgreSQL di sisi server dan data, serta Vercel dan Supabase sebagai penyedia layanan, dengan frontend dan backend dideploy sebagai dua proyek Vercel terpisah
 - Menguji secara manual setiap alur, termasuk skenario keterlambatan aktivasi backend akibat paket gratis yang digunakan
 - Memvalidasi hasil setiap fase sebelum lanjut ke fase berikutnya
 - Memutuskan penyimpangan dari rancangan awal, seperti penyederhanaan struktur data dosen dan pemindahan status penyelesaian tugas ke penyimpanan lokal peramban, sebagai keputusan sadar yang dicatat di dokumen ini
@@ -242,7 +242,7 @@ Bendahara bertanggung jawab atas pencatatan iuran bulanan, saldo kas, dan transa
 | Kode | Kebutuhan |
 |---|---|
 | NFR-6 | Permintaan data utama ditargetkan selesai dalam waktu maksimal dua detik pada koneksi 4G yang stabil, ketika backend dalam keadaan aktif. |
-| NFR-7 | Sistem menampilkan indikator pemuatan dan keterangan bahwa server sedang disiapkan ketika backend baru bangun dari keadaan tidur akibat paket gratis layanan hosting. |
+| NFR-7 | Sistem menampilkan indikator pemuatan dan keterangan bahwa server sedang disiapkan ketika permintaan pertama ke backend mengalami cold start akibat fungsi serverless yang baru aktif setelah periode tanpa lalu lintas pada paket gratis layanan hosting. |
 | NFR-8 | Proses pengacakan kelompok untuk rentang 35 sampai 50 mahasiswa ditargetkan selesai dalam waktu kurang dari satu detik di luar waktu komunikasi jaringan. |
 | NFR-9 | Sistem ditargetkan mampu melayani seluruh anggota kelas yang mengakses secara bersamaan tanpa kesalahan yang mengganggu fungsi utama. |
 
@@ -333,7 +333,7 @@ Prinsip yang dipegang pada KelasKu sedikit berbeda dari proyek yang bergantung p
 | Status tugas selesai | Disederhanakan | Tersimpan lokal di peramban perangkat anggota, bukan di basis data server, sehingga bersifat per perangkat dan tidak dapat dilihat kembali oleh Penanggung Jawab Mata Kuliah |
 | Data dosen | Disederhanakan | Dicatat sebagai kolom teks pada data mata kuliah, bukan sebagai entitas basis data tersendiri dengan nomor identitas dan surel |
 | Lampiran tugas, materi, dan bukti kas | Disederhanakan | Disimpan dalam bentuk tautan eksternal Google Drive, bukan berkas yang diunggah langsung ke server |
-| Aktivasi backend setelah idle | Keterbatasan paket gratis | Backend berhenti sementara setelah 15 menit tanpa permintaan dan membutuhkan waktu untuk aktif kembali, ditangani lewat indikator pemuatan di antarmuka |
+| Cold start backend setelah idle | Keterbatasan paket gratis | Backend berjalan sebagai fungsi serverless Vercel yang dapat mengalami cold start singkat pada permintaan pertama setelah periode tanpa lalu lintas, ditangani lewat indikator pemuatan di antarmuka |
 | Pencadangan basis data | Keterbatasan paket gratis | Dilakukan manual setiap minggu memakai pg_dump, bukan pencadangan otomatis dari penyedia layanan |
 
 ---
