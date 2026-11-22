@@ -319,7 +319,7 @@ Berkas `styles/tokens.css` menampung variabel warna sebagai sumber tunggal, diru
 
 ```js
 // tailwind.config.js
-module.exports = {
+export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
