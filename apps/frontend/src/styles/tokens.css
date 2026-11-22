@@ -1,0 +1,32 @@
+/* src/styles/tokens.css */
+:root {
+  --color-primary-50: #F1F0FD;
+  --color-primary-100: #E4E1FB;
+  --color-primary-200: #C9C3F8;
+  --color-primary-400: #7C6FE8;
+  --color-primary-500: #4A3EDA;
+  --color-primary-600: #3B2FC0;
+  --color-primary-700: #2F26A0;
+  --color-primary-900: #191550;
+
+  --color-accent-50: #FFFBEB;
+  --color-accent-100: #FEF3C7;
+  --color-accent-500: #FBBF24;
+  --color-accent-600: #D97706;
+
+  --color-danger-50: #FFF1F2;
+  --color-danger-500: #E11D48;
+  --color-danger-600: #BE123C;
+
+  --color-success-50: #ECFDF5;
+  --color-success-500: #059669;
+  --color-success-700: #047857;
+
+  --color-neutral-50: #F9FAFB;
+  --color-neutral-100: #F3F4F6;
+  --color-neutral-200: #E5E7EB;
+  --color-neutral-400: #9CA3AF;
+  --color-neutral-500: #6B7280;
+  --color-neutral-700: #374151;
+  --color-neutral-900: #111827;
+}
