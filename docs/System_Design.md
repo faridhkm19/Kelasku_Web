@@ -5,7 +5,86 @@
 
 ## 1. Gambaran Umum dan Tujuan Dokumen
 
-Architecture.md menjelaskan dari komponen apa KelasKu disusun dan di mana masing masing komponen itu berjalan. Dokumen ini melangkah satu tingkat lebih dalam, menjelaskan bagaimana sistem harus berperilaku secara presisi, aturan apa yang wajib ditegakkan pada setiap operasi, dan bagaimana keamanan dijamin pada level data dan permintaan. Tujuannya supaya AI Agent tidak perlu menebak bentuk data, kode error, atau urutan langkah saat menulis kode, karena seluruhnya sudah ditetapkan di sini.
+Architecture.md menjelaskan dari komponen apa KelasKu disusun dan di mana masing masing komponen itu berjalan. Dokumen ini melangkah satu tingkat lebih Sebelum mengerjakan apa pun, baca System_Design.md Bagian 2 secara
+lengkap (2.1 sampai 2.13), Bagian 3.2, Bagian 7.2, Bagian 8, dan
+Architecture.md Bagian 3 dan 5.
+
+Jangan mulai menulis apa pun sebelum memahami dokumen dokumen ini.
+Kalau ada hal yang tidak jelas atau bertentangan antar dokumen,
+berhenti dan tanyakan dulu, jangan menebak sendiri, sesuai Agents.md
+Bagian 7.
+
+Tugas saya sekarang, menulis ulang apps/backend/prisma/schema.prisma
+supaya berisi seluruh model data sesuai System_Design.md Bagian 2,
+tanpa mengubah blok datasource dan generator yang sudah ada di berkas
+itu dari tahap Inisialisasi Backend.
+
+Ketentuan penulisan model.
+
+1. Setiap model memakai nama PascalCase (MataKuliah, Mahasiswa, User,
+   UserRole, Tugas, Materi, Kelompok, AnggotaKelompok, KasBulan,
+   KasPembayaran, KasTransaksi), field memakai camelCase, dipetakan ke
+   nama tabel dan kolom snake_case persis seperti di System_Design.md
+   lewat @map pada field dan @@map pada model, supaya kode JavaScript
+   yang nanti memakai Prisma Client tetap bisa memakai camelCase
+   seperti dicontohkan di System_Design.md Bagian 6 (dikunciOleh,
+   kasBulanId, dibatalkanAt, dan seterusnya).
+
+2. Tipe data mengikuti tabel di System_Design.md persis, SERIAL jadi
+   Int dengan @id @default(autoincrement()), VARCHAR(n) jadi String
+   dengan @db.VarChar(n), CHAR(8) jadi String dengan @db.Char(8),
+   TEXT jadi String tanpa anotasi tambahan, SMALLINT jadi Int dengan
+   @db.SmallInt, TIMESTAMPTZ jadi DateTime dengan @db.Timestamptz(6),
+   DATE jadi DateTime dengan @db.Date, TIME jadi DateTime dengan
+   @db.Time(), BOOLEAN jadi Boolean.
+
+3. Empat ENUM berikut, HariKuliah (SENIN, SELASA, RABU, KAMIS, JUMAT,
+   SABTU) dipetakan ke nama tipe hari_kuliah lewat @@map, PeranUser
+   (PJ, KETUA_KELAS, BENDAHARA) dipetakan ke nama tipe peran_user
+   lewat @@map, KategoriTugas (TUGAS, UJIAN) dan JenisKasTransaksi
+   (PEMASUKAN, PENGELUARAN, SALDO_AWAL) tidak perlu @@map, biarkan
+   nama bawaan.
+
+4. Kolom jenis pada model Materi tetap String biasa dengan
+   @db.VarChar(20), BUKAN enum, karena ini masih keputusan terbuka di
+   Agents.md Bagian 3, menunggu konfirmasi PJ Mata Kuliah.
+
+5. Seluruh foreign key memakai perilaku bawaan Prisma (jangan menulis
+   onDelete apa pun secara eksplisit kecuali memang diperlukan),
+   supaya relasi wajib otomatis berperilaku RESTRICT dan relasi opsional
+   otomatis berperilaku SetNull, sesuai katalog aturan bisnis
+   System_Design.md Bagian 8 soal larangan hapus data yang masih
+   direferensikan.
+
+6. Tambahkan empat indeks performa berikut lewat @@index biasa,
+   idx_tugas_matkul_deadline pada Tugas(matkulId, deadline),
+   idx_materi_matkul pada Materi(matkulId, pertemuanKe),
+   idx_transaksi_bulan pada KasTransaksi(kasBulanId, tanggal),
+   idx_pembayaran_mahasiswa pada KasPembayaran(mahasiswaId). Jangan
+   tambahkan idx_mahasiswa_aktif di sini, itu indeks parsial, disiapkan
+   terpisah lewat SQL mentah di langkah berikutnya, bukan di
+   schema.prisma, karena Prisma tidak mendukung klausa WHERE pada
+   atribut @@index.
+
+7. Jangan menambahkan constraint CHECK, indeks unik parsial, atau
+   indeks idx_mahasiswa_aktif di schema.prisma ini. Keempatnya disiapkan
+   di langkah terpisah lewat SQL mentah, bukan di berkas ini, karena
+   bahasa skema Prisma tidak punya cara deklaratif untuk itu.
+
+8. Setelah schema.prisma selesai, jalankan npx prisma format untuk
+   merapikan urutan dan spasi, lalu npx prisma validate untuk
+   memastikan skema sah secara sintaks. Jangan menjalankan
+   prisma migrate dev atau perintah lain yang menyentuh basis data
+   sungguhan, migrasi disiapkan di langkah terpisah berikutnya.
+
+9. Sambil di sini, perbaiki satu kalimat kecil di System_Design.md
+   Bagian 2, kalimat pembuka yang berbunyi "KelasKu memakai versi 10
+   tabel" diubah jadi "KelasKu memakai versi 11 tabel", karena Bagian
+   2.1 sampai 2.13 sebenarnya mencakup 11 tabel termasuk user_roles.
+   Jangan ubah kalimat lain di paragraf itu.
+
+Jangan menulis kode modul fitur, controller, service, atau endpoint
+apa pun, itu bagian Fase 3, bukan tahap ini.dalam, menjelaskan bagaimana sistem harus berperilaku secara presisi, aturan apa yang wajib ditegakkan pada setiap operasi, dan bagaimana keamanan dijamin pada level data dan permintaan. Tujuannya supaya AI Agent tidak perlu menebak bentuk data, kode error, atau urutan langkah saat menulis kode, karena seluruhnya sudah ditetapkan di sini.
 
 Tiga keputusan berikut sudah disepakati tim sebelum dokumen ini disusun, dan menjadi dasar beberapa bagian selanjutnya.
 
@@ -17,7 +96,7 @@ Tiga keputusan berikut sudah disepakati tim sebelum dokumen ini disusun, dan men
 
 ## 2. Skema Basis Data Final
 
-Bagian ini adalah sumber kebenaran tunggal untuk `schema.prisma`, menggantikan dua versi skema yang pernah tercatat berbeda di SRS (12 tabel) dan Desain Data Tahap 3 (10 tabel). KelasKu memakai **versi 10 tabel**, dengan dosen dicatat sebagai teks pada data mata kuliah, dan status Tandai Selesai tugas tersimpan di peramban, bukan di tabel tersendiri, sesuai keputusan yang sudah diambil pada tahap Architecture.md.
+Bagian ini adalah sumber kebenaran tunggal untuk `schema.prisma`, menggantikan dua versi skema yang pernah tercatat berbeda di SRS (12 tabel) dan Desain Data Tahap 3 (10 tabel). KelasKu memakai **versi 11 tabel**, dengan dosen dicatat sebagai teks pada data mata kuliah, dan status Tandai Selesai tugas tersimpan di peramban, bukan di tabel tersendiri, sesuai keputusan yang sudah diambil pada tahap Architecture.md.
 
 ### 2.1 mata_kuliah
 
