@@ -10,3 +10,224 @@ datasource db {
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
+
+// ---------------------------------------------------------------------------
+// ENUM
+// ---------------------------------------------------------------------------
+
+enum HariKuliah {
+  SENIN
+  SELASA
+  RABU
+  KAMIS
+  JUMAT
+  SABTU
+
+  @@map("hari_kuliah")
+}
+
+enum PeranUser {
+  PJ
+  KETUA_KELAS
+  BENDAHARA
+
+  @@map("peran_user")
+}
+
+enum KategoriTugas {
+  TUGAS
+  UJIAN
+}
+
+enum JenisKasTransaksi {
+  PEMASUKAN
+  PENGELUARAN
+  SALDO_AWAL
+}
+
+// ---------------------------------------------------------------------------
+// MODEL
+// ---------------------------------------------------------------------------
+
+model MataKuliah {
+  id         Int        @id @default(autoincrement())
+  kode       String     @unique @db.VarChar(10)
+  nama       String     @db.VarChar(100)
+  sks        Int        @db.SmallInt
+  dosen      String     @db.VarChar(100)
+  pjId       Int?       @map("pj_id")
+  hari       HariKuliah
+  jamMulai   DateTime   @map("jam_mulai") @db.Time()
+  jamSelesai DateTime   @map("jam_selesai") @db.Time()
+  ruang      String     @db.VarChar(20)
+
+  pj       User?             @relation("MataKuliahPJ", fields: [pjId], references: [id])
+  tugas    Tugas[]
+  materi   Materi[]
+  kelompok Kelompok[]
+  anggota  AnggotaKelompok[]
+
+  @@map("mata_kuliah")
+}
+
+model Mahasiswa {
+  id    Int     @id @default(autoincrement())
+  npm   String  @unique @db.Char(8)
+  nama  String  @db.VarChar(100)
+  email String  @unique @db.VarChar(100)
+  noHp  String  @map("no_hp") @db.VarChar(15)
+  aktif Boolean @default(true)
+
+  user          User?
+  anggota       AnggotaKelompok[]
+  kasPembayaran KasPembayaran[]
+
+  @@map("mahasiswa")
+}
+
+model User {
+  id                 Int       @id @default(autoincrement())
+  mahasiswaId        Int       @unique @map("mahasiswa_id")
+  username           String    @unique @db.VarChar(50)
+  passwordHash       String    @map("password_hash") @db.VarChar(255)
+  harusGantiPassword Boolean   @default(true) @map("harus_ganti_password")
+  gagalLogin         Int       @default(0) @map("gagal_login") @db.SmallInt
+  terkunciSampai     DateTime? @map("terkunci_sampai") @db.Timestamptz(6)
+  notifDibacaAt      DateTime? @map("notif_dibaca_at") @db.Timestamptz(6)
+
+  mahasiswa               Mahasiswa       @relation(fields: [mahasiswaId], references: [id])
+  roles                   UserRole[]
+  mataKuliahSebagaiPj     MataKuliah[]    @relation("MataKuliahPJ")
+  tugasDibuat             Tugas[]
+  kelompokDikunci         Kelompok[]
+  kasPembayaranDicatat    KasPembayaran[] @relation("PembayaranDicatatOleh")
+  kasPembayaranDibatalkan KasPembayaran[] @relation("PembayaranDibatalkanOleh")
+  kasTransaksiDicatat     KasTransaksi[]
+
+  @@map("users")
+}
+
+model UserRole {
+  userId Int       @map("user_id")
+  role   PeranUser
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@id([userId, role])
+  @@map("user_roles")
+}
+
+model Tugas {
+  id             Int           @id @default(autoincrement())
+  matkulId       Int           @map("matkul_id")
+  judul          String        @db.VarChar(150)
+  deskripsi      String?
+  kategori       KategoriTugas
+  tautanLampiran String?       @map("tautan_lampiran") @db.VarChar(500)
+  deadline       DateTime      @db.Timestamptz(6)
+  createdBy      Int           @map("created_by")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  matkul  MataKuliah @relation(fields: [matkulId], references: [id])
+  pembuat User       @relation(fields: [createdBy], references: [id])
+
+  @@index([matkulId, deadline], name: "idx_tugas_matkul_deadline")
+  @@map("tugas")
+}
+
+model Materi {
+  id          Int      @id @default(autoincrement())
+  matkulId    Int      @map("matkul_id")
+  jenis       String   @db.VarChar(20)
+  judul       String   @db.VarChar(150)
+  deskripsi   String?
+  link        String   @db.VarChar(500)
+  tanggal     DateTime @db.Date
+  pertemuanKe Int      @map("pertemuan_ke") @db.SmallInt
+
+  matkul MataKuliah @relation(fields: [matkulId], references: [id])
+
+  @@index([matkulId, pertemuanKe], name: "idx_materi_matkul")
+  @@map("materi")
+}
+
+model Kelompok {
+  id          Int       @id @default(autoincrement())
+  matkulId    Int       @map("matkul_id")
+  nomor       Int       @db.SmallInt
+  nama        String    @db.VarChar(50)
+  terkunci    Boolean   @default(false)
+  jumlahSpin  Int       @default(0) @map("jumlah_spin") @db.SmallInt
+  dikunciAt   DateTime? @map("dikunci_at") @db.Timestamptz(6)
+  dikunciOleh Int?      @map("dikunci_oleh")
+
+  matkul   MataKuliah        @relation(fields: [matkulId], references: [id])
+  pengunci User?             @relation(fields: [dikunciOleh], references: [id])
+  anggota  AnggotaKelompok[]
+
+  @@map("kelompok")
+}
+
+model AnggotaKelompok {
+  kelompokId  Int @map("kelompok_id")
+  mahasiswaId Int @map("mahasiswa_id")
+  matkulId    Int @map("matkul_id")
+
+  kelompok  Kelompok   @relation(fields: [kelompokId], references: [id])
+  mahasiswa Mahasiswa  @relation(fields: [mahasiswaId], references: [id])
+  matkul    MataKuliah @relation(fields: [matkulId], references: [id])
+
+  @@id([kelompokId, mahasiswaId])
+  @@unique([mahasiswaId, matkulId])
+  @@map("anggota_kelompok")
+}
+
+model KasBulan {
+  id           Int      @id @default(autoincrement())
+  bulan        DateTime @unique @db.Date
+  nominalIuran Int      @map("nominal_iuran")
+
+  pembayaran KasPembayaran[]
+  transaksi  KasTransaksi[]
+
+  @@map("kas_bulan")
+}
+
+model KasPembayaran {
+  id             Int       @id @default(autoincrement())
+  kasBulanId     Int       @map("kas_bulan_id")
+  mahasiswaId    Int       @map("mahasiswa_id")
+  dibayarAt      DateTime  @map("dibayar_at") @db.Timestamptz(6)
+  buktiLink      String?   @map("bukti_link") @db.VarChar(500)
+  dicatatOleh    Int       @map("dicatat_oleh")
+  dibatalkanAt   DateTime? @map("dibatalkan_at") @db.Timestamptz(6)
+  dibatalkanOleh Int?      @map("dibatalkan_oleh")
+
+  kasBulan  KasBulan  @relation(fields: [kasBulanId], references: [id])
+  mahasiswa Mahasiswa @relation(fields: [mahasiswaId], references: [id])
+  pencatat  User      @relation("PembayaranDicatatOleh", fields: [dicatatOleh], references: [id])
+  pembatal  User?     @relation("PembayaranDibatalkanOleh", fields: [dibatalkanOleh], references: [id])
+
+  @@index([mahasiswaId], name: "idx_pembayaran_mahasiswa")
+  @@map("kas_pembayaran")
+}
+
+model KasTransaksi {
+  id           Int               @id @default(autoincrement())
+  kasBulanId   Int               @map("kas_bulan_id")
+  jenis        JenisKasTransaksi
+  tanggal      DateTime          @db.Date
+  keterangan   String            @db.VarChar(200)
+  nominal      Int
+  noInvoice    String            @map("no_invoice") @db.VarChar(50)
+  buktiLink    String?           @map("bukti_link") @db.VarChar(500)
+  dibatalkanAt DateTime?         @map("dibatalkan_at") @db.Timestamptz(6)
+  alasanBatal  String?           @map("alasan_batal") @db.VarChar(200)
+  dicatatOleh  Int               @map("dicatat_oleh")
+
+  kasBulan KasBulan @relation(fields: [kasBulanId], references: [id])
+  pencatat User     @relation(fields: [dicatatOleh], references: [id])
+
+  @@index([kasBulanId, tanggal], name: "idx_transaksi_bulan")
+  @@map("kas_transaksi")
+}
