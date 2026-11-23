@@ -4,6 +4,7 @@ const bcrypt = require('bcrypt');
 const prisma = new PrismaClient();
 
 async function main() {
+  // eslint-disable-next-line no-unused-vars
   const mahasiswaContoh = await Promise.all(
     Array.from({ length: 5 }).map((_, i) =>
       prisma.mahasiswa.create({

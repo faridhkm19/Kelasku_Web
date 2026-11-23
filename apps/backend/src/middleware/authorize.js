@@ -4,7 +4,9 @@ function authorize(...allowedRoles) {
   return (req, res, next) => {
     const punyaAkses = req.user.roles.some((peran) => allowedRoles.includes(peran));
     if (!punyaAkses) {
-      return res.status(403).json({ error: 'Akses ditolak' });
+      return res.status(403).json({
+        error: { message: 'Anda tidak memiliki akses untuk melakukan tindakan ini' },
+      });
     }
     next();
   };
