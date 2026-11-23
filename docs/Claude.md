@@ -40,6 +40,7 @@ Frontend dan backend berada di folder terpisah dalam satu repositori, masing mas
 npm install
 npx prisma migrate dev     # menjalankan migrasi skema di lingkungan lokal
 npx prisma studio          # membuka antarmuka untuk melihat isi basis data
+npx prisma db seed       # mengisi data contoh dan akun Ketua Kelas pengembangan
 npm run dev                # menjalankan server lewat nodemon
 npm test                   # menjalankan unit test Vitest yang cakupannya terbatas
 
