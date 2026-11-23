@@ -16,6 +16,7 @@ app.use(express.json());
 
 app.use('/api/auth', require('./modules/auth/auth.routes'));
 app.use('/api/users', require('./modules/auth/auth.users.routes'));
+app.use('/api/mahasiswa', require('./modules/kelas/mahasiswa.routes'));
 
 // Rute sementara untuk memverifikasi server berjalan dan basis data terhubung
 app.get('/api/health', (req, res) => {
