@@ -1,4 +1,5 @@
 const prisma = require('../../lib/prisma');
+const AppError = require('../../lib/AppError');
 
 async function hitungRekapKas(kasBulanId) {
   const transaksi = await prisma.kasTransaksi.findMany({
@@ -25,4 +26,104 @@ async function hitungRekapKas(kasBulanId) {
   };
 }
 
-module.exports = { hitungRekapKas };
+function formatBulanSekarang() {
+  const sekarang = new Date();
+  const tahun = sekarang.getUTCFullYear();
+  const bulan = String(sekarang.getUTCMonth() + 1).padStart(2, '0');
+  return `${tahun}-${bulan}`;
+}
+
+async function ambilAtauBuatKasBulan(bulanStr, tx = prisma) {
+  const bulanDate = new Date(`${bulanStr}-01T00:00:00.000Z`);
+  let kasBulan = await tx.kasBulan.findUnique({ where: { bulan: bulanDate } });
+  if (!kasBulan) {
+    // Catatan: nominalIuran diisi 0 sebagai placeholder, lihat
+    // keputusan terbuka baru di Agents.md Bagian 3 soal kolom ini.
+    kasBulan = await tx.kasBulan.create({
+      data: { bulan: bulanDate, nominalIuran: 0 },
+    });
+  }
+  return kasBulan;
+}
+
+async function buatNoInvoice(kasBulanId, bulanStr, tx) {
+  const kodeBulan = bulanStr.replace('-', '');
+  const jumlah = await tx.kasTransaksi.count({ where: { kasBulanId } });
+  return `INV-${kodeBulan}-${jumlah + 1}`;
+}
+
+async function catatSaldoAwal(nominal, user) {
+  // FR-36: saldo awal hanya boleh dicatat sekali sepanjang umur aplikasi
+  const sudahAda = await prisma.kasTransaksi.count({
+    where: { jenis: 'SALDO_AWAL' },
+  });
+  if (sudahAda > 0) {
+    throw new AppError('Saldo awal sudah pernah dicatat sebelumnya', 409);
+  }
+
+  const bulanStr = formatBulanSekarang();
+
+  return prisma.$transaction(async (tx) => {
+    const kasBulan = await ambilAtauBuatKasBulan(bulanStr, tx);
+    const noInvoice = await buatNoInvoice(kasBulan.id, bulanStr, tx);
+
+    return tx.kasTransaksi.create({
+      data: {
+        kasBulanId: kasBulan.id,
+        jenis: 'SALDO_AWAL',
+        tanggal: new Date(),
+        keterangan: 'Saldo awal kas',
+        nominal,
+        noInvoice,
+        dicatatOleh: user.id,
+      },
+    });
+  });
+}
+
+async function ambilKasBulan(bulanStr) {
+  const bulanDate = new Date(`${bulanStr}-01T00:00:00.000Z`);
+  const kasBulan = await prisma.kasBulan.findUnique({ where: { bulan: bulanDate } });
+
+  const mahasiswaAktif = await prisma.mahasiswa.findMany({
+    where: { aktif: true },
+    select: { id: true, nama: true, npm: true },
+    orderBy: { nama: 'asc' },
+  });
+
+  if (!kasBulan) {
+    return {
+      rekap: { totalPemasukan: 0, totalPengeluaran: 0, saldoAkhir: 0, persentasePelunasan: 0 },
+      pembayaran: mahasiswaAktif.map((m) => ({ ...m, sudahBayar: false })),
+      transaksi: [],
+    };
+  }
+
+  const rekap = await hitungRekapKas(kasBulan.id);
+
+  const pembayaranAktif = await prisma.kasPembayaran.findMany({
+    where: { kasBulanId: kasBulan.id, dibatalkanAt: null },
+    select: { mahasiswaId: true },
+  });
+  const sudahBayarSet = new Set(pembayaranAktif.map((p) => p.mahasiswaId));
+  const pembayaran = mahasiswaAktif.map((m) => ({
+    ...m,
+    sudahBayar: sudahBayarSet.has(m.id),
+  }));
+
+  const transaksi = await prisma.kasTransaksi.findMany({
+    where: { kasBulanId: kasBulan.id },
+    orderBy: { tanggal: 'asc' },
+  });
+
+  return { rekap, pembayaran, transaksi };
+}
+
+module.exports = {
+  hitungRekapKas,
+  formatBulanSekarang,
+  ambilAtauBuatKasBulan,
+  buatNoInvoice,
+  catatSaldoAwal,
+  ambilKasBulan,
+};
