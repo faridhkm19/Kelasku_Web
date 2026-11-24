@@ -119,6 +119,42 @@ async function ambilKasBulan(bulanStr) {
   return { rekap, pembayaran, transaksi };
 }
 
+async function catatPembayaran(bulanStr, mahasiswaId, buktiLink, user) {
+  const kasBulan = await ambilAtauBuatKasBulan(bulanStr);
+  try {
+    return await prisma.kasPembayaran.create({
+      data: {
+        kasBulanId: kasBulan.id,
+        mahasiswaId,
+        buktiLink,
+        dicatatOleh: user.id,
+        dibayarAt: new Date(),
+      },
+    });
+  } catch (err) {
+    // FR-38, System_Design 6.2: tangkap pelanggaran indeks unik parsial
+    if (err.code === 'P2002') {
+      throw new AppError('Pembayaran untuk mahasiswa ini pada bulan ini sudah tercatat', 409);
+    }
+    throw err;
+  }
+}
+
+async function batalkanPembayaran(pembayaranId, user) {
+  const pembayaran = await prisma.kasPembayaran.findUnique({ where: { id: pembayaranId } });
+  if (!pembayaran) {
+    throw new AppError('Data pembayaran tidak ditemukan', 404);
+  }
+  if (pembayaran.dibatalkanAt) {
+    throw new AppError('Pembayaran ini sudah dibatalkan sebelumnya', 409);
+  }
+
+  return prisma.kasPembayaran.update({
+    where: { id: pembayaranId },
+    data: { dibatalkanAt: new Date(), dibatalkanOleh: user.id },
+  });
+}
+
 module.exports = {
   hitungRekapKas,
   formatBulanSekarang,
@@ -126,4 +162,6 @@ module.exports = {
   buatNoInvoice,
   catatSaldoAwal,
   ambilKasBulan,
+  catatPembayaran,
+  batalkanPembayaran,
 };
