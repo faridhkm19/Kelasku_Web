@@ -155,6 +155,48 @@ async function batalkanPembayaran(pembayaranId, user) {
   });
 }
 
+async function tambahTransaksi(bulanStr, data, user) {
+  return prisma.$transaction(async (tx) => {
+    const kasBulan = await ambilAtauBuatKasBulan(bulanStr, tx);
+    const noInvoice = await buatNoInvoice(kasBulan.id, bulanStr, tx);
+
+    // FR-40: tautan bukti wajib untuk pengeluaran, sudah divalidasi Zod,
+    // CHECK constraint di basis data (System_Design 2.10) jadi lapisan kedua
+    return tx.kasTransaksi.create({
+      data: {
+        kasBulanId: kasBulan.id,
+        jenis: data.jenis,
+        tanggal: new Date(data.tanggal),
+        keterangan: data.keterangan,
+        nominal: data.nominal,
+        buktiLink: data.buktiLink,
+        noInvoice,
+        dicatatOleh: user.id,
+      },
+    });
+  });
+}
+
+// eslint-disable-next-line no-unused-vars
+async function batalkanTransaksi(transaksiId, alasan, user) {
+  const transaksi = await prisma.kasTransaksi.findUnique({ where: { id: transaksiId } });
+  if (!transaksi) {
+    throw new AppError('Transaksi tidak ditemukan', 404);
+  }
+  if (transaksi.dibatalkanAt) {
+    throw new AppError('Transaksi ini sudah dibatalkan sebelumnya', 409);
+  }
+  if (transaksi.jenis === 'SALDO_AWAL') {
+    throw new AppError('Saldo awal tidak dapat dibatalkan lewat endpoint ini', 409);
+  }
+
+  // FR-41: pembatalan wajib disertai alasan, tidak menghapus baris asli
+  return prisma.kasTransaksi.update({
+    where: { id: transaksiId },
+    data: { dibatalkanAt: new Date(), alasanBatal: alasan },
+  });
+}
+
 module.exports = {
   hitungRekapKas,
   formatBulanSekarang,
@@ -164,4 +206,6 @@ module.exports = {
   ambilKasBulan,
   catatPembayaran,
   batalkanPembayaran,
+  tambahTransaksi,
+  batalkanTransaksi,
 };
