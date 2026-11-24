@@ -19,6 +19,7 @@ app.use('/api/users', require('./modules/auth/auth.users.routes'));
 app.use('/api/mahasiswa', require('./modules/kelas/mahasiswa.routes'));
 app.use('/api/mata-kuliah', require('./modules/kelas/mataKuliah.routes'));
 app.use('/api/dashboard', require('./modules/dashboard/dashboard.routes'));
+app.use('/api/tugas', require('./modules/tugas-materi/tugas.routes'));
 
 // Rute sementara untuk memverifikasi server berjalan dan basis data terhubung
 app.get('/api/health', (req, res) => {
