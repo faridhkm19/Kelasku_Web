@@ -22,6 +22,7 @@ app.use('/api/dashboard', require('./modules/dashboard/dashboard.routes'));
 app.use('/api/tugas', require('./modules/tugas-materi/tugas.routes'));
 app.use('/api/materi', require('./modules/tugas-materi/materi.routes'));
 app.use('/api/kelompok', require('./modules/kelompok/kelompok.routes'));
+app.use('/api/kas', require('./modules/kas/kas.routes'));
 
 // Rute sementara untuk memverifikasi server berjalan dan basis data terhubung
 app.get('/api/health', (req, res) => {

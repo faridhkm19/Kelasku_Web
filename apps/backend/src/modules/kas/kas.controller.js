@@ -1,0 +1,31 @@
+const { saldoAwalSchema } = require('./kas.schema');
+const kasService = require('./kas.service');
+const AppError = require('../../lib/AppError');
+
+function validasiFormatBulan(bulan) {
+  if (!/^\d{4}-\d{2}$/.test(bulan)) {
+    throw new AppError('Format bulan harus YYYY-MM', 400);
+  }
+}
+
+async function ambilBulan(req, res, next) {
+  try {
+    validasiFormatBulan(req.params.bulan);
+    const hasil = await kasService.ambilKasBulan(req.params.bulan);
+    res.status(200).json(hasil);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function saldoAwal(req, res, next) {
+  try {
+    const data = saldoAwalSchema.parse(req.body);
+    const hasil = await kasService.catatSaldoAwal(data.nominal, req.user);
+    res.status(201).json(hasil);
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { ambilBulan, saldoAwal };
