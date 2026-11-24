@@ -361,7 +361,7 @@ Permintaan DELETE pada `/api/mata-kuliah/:id` yang masih memiliki tugas, materi,
 
 | Metode | Endpoint | Akses | Body Permintaan |
 |---|---|---|---|
-| GET | /api/tugas?matkul=&jenis= | Publik | |
+| GET | /api/tugas?matkul=&kategori= | Publik | |
 | POST | /api/tugas | PJ (mata kuliahnya), Ketua Kelas | `{ matkulId, judul, deskripsi, kategori, tautanLampiran, deadline }` |
 | PUT, DELETE | /api/tugas/:id | PJ (mata kuliahnya), Ketua Kelas | |
 | GET, POST, PUT, DELETE | /api/materi(/:id) | sama seperti tugas | `{ matkulId, jenis, judul, deskripsi, link, tanggal, pertemuanKe }` |
