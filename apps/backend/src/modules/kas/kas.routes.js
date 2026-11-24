@@ -7,5 +7,7 @@ const router = express.Router();
 
 router.post('/saldo-awal', authenticate, authorize('BENDAHARA'), kasController.saldoAwal);
 router.get('/:bulan', kasController.ambilBulan);
+router.post('/:bulan/bayar', authenticate, authorize('BENDAHARA'), kasController.bayar);
+router.put('/pembayaran/:id/batal', authenticate, authorize('BENDAHARA'), kasController.batalPembayaran);
 
 module.exports = router;
