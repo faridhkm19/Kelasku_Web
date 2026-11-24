@@ -1,4 +1,9 @@
-const { saldoAwalSchema, bayarSchema } = require('./kas.schema');
+const {
+  saldoAwalSchema,
+  bayarSchema,
+  transaksiSchema,
+  batalTransaksiSchema,
+} = require('./kas.schema');
 const kasService = require('./kas.service');
 const AppError = require('../../lib/AppError');
 
@@ -54,4 +59,33 @@ async function batalPembayaran(req, res, next) {
   }
 }
 
-module.exports = { ambilBulan, saldoAwal, bayar, batalPembayaran };
+async function tambahTransaksi(req, res, next) {
+  try {
+    validasiFormatBulan(req.params.bulan);
+    const data = transaksiSchema.parse(req.body);
+    const hasil = await kasService.tambahTransaksi(req.params.bulan, data, req.user);
+    res.status(201).json(hasil);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function batalTransaksi(req, res, next) {
+  try {
+    const id = Number(req.params.id);
+    const data = batalTransaksiSchema.parse(req.body);
+    const hasil = await kasService.batalkanTransaksi(id, data.alasan, req.user);
+    res.status(200).json(hasil);
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = {
+  ambilBulan,
+  saldoAwal,
+  bayar,
+  batalPembayaran,
+  tambahTransaksi,
+  batalTransaksi,
+};
