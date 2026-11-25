@@ -1,6 +1,6 @@
 const prisma = require('../../lib/prisma');
 const AppError = require('../../lib/AppError');
-const { fisherYatesShuffle } = require('../../lib/fisherYates');
+const { fisherYatesShuffle, bagiKelompokBergiliran } = require('../../lib/fisherYates');
 const { pastikanBolehKelolaMataKuliah } = require('../../lib/otorisasiMataKuliah');
 
 async function daftarKelompok(matkulId, user) {
@@ -90,16 +90,18 @@ async function spinKelompok(matkulId, jumlahKelompok, dikecualikan, user) {
       kelompokBaru.push(kelompok);
     }
 
-    // FR-32: dibagikan bergiliran (round robin), selisih antar kelompok maksimal 1
-    for (let i = 0; i < urutanAcak.length; i++) {
-      const kelompokTujuan = kelompokBaru[i % jumlahKelompok];
-      await tx.anggotaKelompok.create({
-        data: {
-          kelompokId: kelompokTujuan.id,
-          mahasiswaId: urutanAcak[i],
-          matkulId,
-        },
-      });
+    // FR-32: dibagikan bergiliran lewat bagiKelompokBergiliran, selisih antar kelompok maksimal 1
+    const pembagian = bagiKelompokBergiliran(urutanAcak, jumlahKelompok);
+    for (let k = 0; k < pembagian.length; k++) {
+      for (const mahasiswaId of pembagian[k]) {
+        await tx.anggotaKelompok.create({
+          data: {
+            kelompokId: kelompokBaru[k].id,
+            mahasiswaId,
+            matkulId,
+          },
+        });
+      }
     }
 
     return tx.kelompok.findMany({

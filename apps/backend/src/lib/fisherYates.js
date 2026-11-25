@@ -9,4 +9,12 @@ function fisherYatesShuffle(mahasiswaIds) {
   return hasil;
 }
 
-module.exports = { fisherYatesShuffle };
+function bagiKelompokBergiliran(daftarIdTeracak, jumlahKelompok) {
+  const kelompok = Array.from({ length: jumlahKelompok }, () => []);
+  daftarIdTeracak.forEach((id, i) => {
+    kelompok[i % jumlahKelompok].push(id);
+  });
+  return kelompok;
+}
+
+module.exports = { fisherYatesShuffle, bagiKelompokBergiliran };
