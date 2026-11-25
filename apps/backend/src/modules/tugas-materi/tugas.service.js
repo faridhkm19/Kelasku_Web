@@ -1,6 +1,7 @@
 const prisma = require('../../lib/prisma');
 const AppError = require('../../lib/AppError');
 const { pastikanBolehKelolaMataKuliah } = require('../../lib/otorisasiMataKuliah');
+const { deadlineSudahLewat } = require('../../lib/validasiDeadline');
 
 async function daftarTugas({ matkul, kategori }) {
   const where = {};
@@ -18,7 +19,7 @@ async function tambahTugas(data, user) {
   await pastikanBolehKelolaMataKuliah(user, data.matkulId);
 
   // FR-24: tolak penyimpanan tugas baru jika deadline sudah lewat
-  if (new Date(data.deadline) < new Date()) {
+  if (deadlineSudahLewat(data.deadline)) {
     throw new AppError('Deadline tidak boleh sudah lewat', 400);
   }
 
@@ -32,7 +33,7 @@ async function ubahTugas(id, data, user) {
   }
   await pastikanBolehKelolaMataKuliah(user, data.matkulId ?? tugas.matkulId);
 
-  if (data.deadline && new Date(data.deadline) < new Date()) {
+  if (data.deadline && deadlineSudahLewat(data.deadline)) {
     throw new AppError('Deadline tidak boleh sudah lewat', 400);
   }
 
