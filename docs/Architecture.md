@@ -337,7 +337,7 @@ function fisherYatesShuffle(mahasiswaIds) {
 
 Berbeda dari aplikasi yang memisahkan area admin dan area publik secara terpisah, KelasKu memakai satu struktur halaman yang sama untuk Anggota maupun pengurus. Tombol dan kontrol yang memerlukan hak akses tertentu ditampilkan atau disembunyikan berdasarkan peran yang tersimpan di AuthContext, sementara backend tetap memvalidasi ulang hak akses pada setiap permintaan, sesuai prinsip yang sudah ditetapkan di PRD.md.
 
-Navigasi utama memakai sidebar yang menampilkan lima menu, dengan nama dan peran pengguna beserta tombol Keluar di bagian bawah sidebar, dan ikon notifikasi di bagian kanan atas. Pada lebar layar ponsel, sidebar berubah menjadi menu yang dapat dibuka dan ditutup.
+Navigasi utama memakai sidebar yang menampilkan lima menu, dengan ikon notifikasi dan menu profil pengguna, berisi nama, peran, dan tombol Keluar, berada di bagian kanan Header. Pada lebar layar ponsel, sidebar berubah menjadi menu yang dapat dibuka dan ditutup.
 
 | Rute | Halaman | Akses Lihat | Akses Kelola |
 |---|---|---|---|
