@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Header from './Header';
+import useDashboard from '../features/dashboard/hooks/useDashboard';
 
 function DashboardLayout() {
   const [sidebarTerbuka, setSidebarTerbuka] = useState(false);
+  const { data, loading, error, muatUlang } = useDashboard();
 
   return (
     <div className="flex min-h-screen bg-neutral-50">
@@ -26,9 +28,12 @@ function DashboardLayout() {
       )}
 
       <div className="flex flex-1 flex-col">
-        <Header onToggleSidebar={() => setSidebarTerbuka((v) => !v)} />
+        <Header
+          onToggleSidebar={() => setSidebarTerbuka((v) => !v)}
+          notifikasi={data?.notifikasi ?? []}
+        />
         <main className="flex-1 p-4 md:p-6">
-          <Outlet />
+          <Outlet context={{ dashboard: data, loadingDashboard: loading, errorDashboard: error, muatUlangDashboard: muatUlang }} />
         </main>
       </div>
     </div>
