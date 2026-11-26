@@ -1,6 +1,9 @@
 import { useOutletContext } from 'react-router-dom';
 import KartuSambutan from './KartuSambutan';
 import KalenderTugasMateri from './KalenderTugasMateri';
+import KartuJadwalHariIni from './KartuJadwalHariIni';
+import KartuRingkasanKas from './KartuRingkasanKas';
+import KartuDeadlineTerdekat from './KartuDeadlineTerdekat';
 
 function DashboardPage() {
   const { dashboard, loadingDashboard, errorDashboard, muatUlangDashboard } = useOutletContext();
@@ -27,10 +30,9 @@ function DashboardPage() {
         <KalenderTugasMateri kalender={dashboard?.kalender} />
       </div>
       <div className="space-y-4 md:space-y-6">
-        <p className="text-sm text-neutral-400">
-          Kartu jadwal hari ini, ringkasan kas, dan deadline terdekat akan
-          ditambahkan pada Pull Request berikutnya di tahap ini.
-        </p>
+        <KartuJadwalHariIni jadwalHariIni={dashboard?.jadwalHariIni} />
+        <KartuRingkasanKas ringkasanKas={dashboard?.ringkasanKas} />
+        <KartuDeadlineTerdekat notifikasi={dashboard?.notifikasi} />
       </div>
     </div>
   );
