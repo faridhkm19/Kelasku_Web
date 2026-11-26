@@ -11,6 +11,7 @@ const JUDUL_HALAMAN = {
   '/kas': 'Kas Kelas',
 };
 
+// prop notifikasi akan dipakai Panel Notifikasi pada tahap berikutnya
 // eslint-disable-next-line react/prop-types
 function Header({ onToggleSidebar }) {
   const { isLoggedIn, roles, logout } = useAuth();

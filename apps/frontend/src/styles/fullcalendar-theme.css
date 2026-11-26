@@ -1,0 +1,72 @@
+:root {
+  --fc-classic-border: var(--color-neutral-200);
+  --fc-classic-today: var(--color-primary-50);
+  --fc-classic-primary: var(--color-primary-500);
+  --fc-classic-foreground: var(--color-neutral-700);
+  --fc-classic-muted-foreground: var(--color-neutral-500);
+  --fc-classic-faint-foreground: var(--color-neutral-400);
+}
+
+.fc-classic-n5m {
+  font-family: inherit;
+  font-size: 0.875rem;
+}
+
+.fc-classic-Mjo {
+  display: none;
+}
+
+.fc-event-tugas,
+.fc-event-materi {
+  border-radius: 8px;
+  border-style: solid;
+  border-width: 1px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 2px 4px;
+  padding: 3px 8px;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.fc-event-tugas {
+  background-color: var(--color-accent-100);
+  border-color: var(--color-accent-500);
+  color: var(--color-neutral-900);
+}
+
+.fc-event-tugas .fc-classic-i9F,
+.fc-event-tugas .fc-classic-F1o {
+  color: var(--color-neutral-900);
+}
+
+.fc-event-tugas:hover {
+  background-color: var(--color-accent-500);
+  border-color: var(--color-accent-600);
+  box-shadow: 0 2px 6px rgba(217, 119, 6, 0.22);
+  transform: translateY(-1px);
+}
+
+.fc-event-materi {
+  background-color: var(--color-primary-100);
+  border-color: var(--color-primary-200);
+  color: var(--color-primary-700);
+}
+
+.fc-event-materi .fc-classic-i9F,
+.fc-event-materi .fc-classic-F1o {
+  color: var(--color-primary-700);
+}
+
+.fc-event-materi:hover {
+  background-color: var(--color-primary-500);
+  border-color: var(--color-primary-600);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(74, 62, 218, 0.24);
+  transform: translateY(-1px);
+}
+
+.fc-event-materi:hover .fc-classic-i9F,
+.fc-event-materi:hover .fc-classic-F1o {
+  color: #ffffff;
+}
