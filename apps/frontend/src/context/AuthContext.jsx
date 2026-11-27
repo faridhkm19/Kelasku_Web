@@ -1,5 +1,6 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useMemo, useState } from 'react';
 import { login as loginRequest } from '../features/auth/api/authApi';
+import { decodeIdDariToken } from '../lib/decodeToken';
 
 const AuthContext = createContext(null);
 
@@ -19,6 +20,7 @@ export function AuthProvider({ children }) {
   });
   const [harusGantiPassword, setHarusGantiPassword] = useState(false);
   const loading = false;
+  const userId = useMemo(() => decodeIdDariToken(token), [token]);
 
   async function login(npm, password) {
     const hasil = await loginRequest(npm, password);
@@ -40,6 +42,7 @@ export function AuthProvider({ children }) {
 
   const value = {
     token,
+    userId,
     roles,
     harusGantiPassword,
     isLoggedIn: Boolean(token),
