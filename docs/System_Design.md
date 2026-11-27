@@ -354,8 +354,9 @@ Struktur `notifikasi` berisi seluruh tugas dengan deadline dalam rentang tiga ha
 | GET | /api/mata-kuliah | Publik | |
 | POST, PUT, DELETE | /api/mata-kuliah(/:id) | Ketua Kelas | `{ kode, nama, sks, dosen, pjId, hari, jamMulai, jamSelesai, ruang }` |
 | PUT | /api/users/:id/reset-password | Ketua Kelas | |
+| GET | /api/users | Ketua Kelas | | 200, larik `{ id, nama, roles }`, daftar akun pengurus untuk kebutuhan pemilihan PJ mata kuliah |
 
-Permintaan DELETE pada `/api/mata-kuliah/:id` yang masih memiliki tugas, materi, atau kelompok terkait akan ditolak oleh foreign key di basis data, diterjemahkan backend menjadi respons 409 dengan pesan yang menyebut alasan penolakan, bukan meneruskan pesan error PostgreSQL mentah ke klien.
+Permintaan DELETE pada `/api/mata-kuliah/:id` yang masih memiliki tugas, materi, atau kelompok terkait akan ditolak oleh foreign key di basis data, diterjemahkan backend menjadi respons 409 dengan pesan yang menyebut alasan penolakan, bukan meneruskan pesan error PostgreSQL mentah ke klien. Endpoint `GET /api/users` sengaja dibatasi khusus Ketua Kelas, berbeda dari pola GET publik pada endpoint lain di tabel ini, karena mengembalikan daftar akun pengurus beserta perannya, bukan data referensi netral seperti mata kuliah atau jadwal.
 
 ### 4.4 Tugas dan Materi
 
@@ -529,6 +530,8 @@ Fungsi ini dipanggil setiap kali endpoint `/api/kas/:bulan` diminta, tanpa menyi
 | Kelola mahasiswa, mata kuliah, akun | Tidak boleh | Tidak boleh | Boleh | Tidak boleh |
 | Kelola tugas, materi, kelompok mata kuliah sendiri | Tidak boleh | Boleh | Boleh (semua mata kuliah) | Tidak boleh |
 | Kelola kas (saldo awal, pembayaran, transaksi) | Tidak boleh | Tidak boleh | Tidak boleh | Boleh |
+
+Satu pengecualian pada baris pertama tabel di atas, `GET /api/users` dibatasi khusus Ketua Kelas, tidak mengikuti pola umum "lihat data selalu boleh", karena endpoint ini mengembalikan identitas akun pengurus dan peran mereka, bukan data referensi netral.
 
 Pemeriksaan ini dilakukan middleware `authorize`, dan untuk modul tugas, materi, dan kelompok, pemeriksaan tambahan memastikan PJ hanya mengelola mata kuliah dengan `pjId` yang cocok dengan id penggunanya sendiri, bukan sekadar memeriksa peran secara umum.
 
