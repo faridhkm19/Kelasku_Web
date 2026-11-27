@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import TabAnggota from './TabAnggota';
+import TabMataKuliah from './TabMataKuliah';
 
 const TABS = [
   { id: 'anggota', label: 'Anggota' },
@@ -28,14 +29,7 @@ function KelasPage() {
         ))}
       </div>
 
-      {tabAktif === 'anggota' ? (
-        <TabAnggota />
-      ) : (
-        <p className="text-sm text-neutral-400">
-          Tab Mata Kuliah akan dibangun pada Pull Request berikutnya di
-          tahap ini.
-        </p>
-      )}
+      {tabAktif === 'anggota' ? <TabAnggota /> : <TabMataKuliah />}
     </div>
   );
 }
