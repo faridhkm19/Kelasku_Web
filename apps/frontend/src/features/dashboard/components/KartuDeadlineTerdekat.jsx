@@ -1,28 +1,12 @@
 import { Link } from 'react-router-dom';
 import { Calendar, ClipboardList } from 'lucide-react';
-import { hitungLabelHari } from '../../../utils/format';
+import { formatTenggatWib, hitungLabelHari } from '../../../utils/format';
 
 // eslint-disable-next-line react/prop-types
 function KartuDeadlineTerdekat({ notifikasi }) {
   const daftar = [...(notifikasi ?? [])].sort(
     (a, b) => new Date(a.deadline) - new Date(b.deadline),
   );
-
-  function formatTenggatWib(deadline) {
-    const tanggal = new Date(deadline).toLocaleDateString('id-ID', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'Asia/Jakarta',
-    });
-    const jam = new Date(deadline).toLocaleTimeString('id-ID', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-      timeZone: 'Asia/Jakarta',
-    });
-    return `${tanggal}, ${jam} WIB`;
-  }
 
   return (
     <div className="rounded-lg bg-white p-4 shadow-card md:p-6">
