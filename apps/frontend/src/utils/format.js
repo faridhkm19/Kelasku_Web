@@ -16,3 +16,20 @@ export function hitungLabelHari(deadline) {
   if (selisihHari === 1) return 'H-1';
   return `H-${selisihHari}`;
 }
+
+// NFR-17: tampilkan tanggal dan waktu deadline dalam zona waktu Indonesia Barat
+export function formatTenggatWib(deadline) {
+  const tanggal = new Date(deadline).toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Jakarta',
+  });
+  const jam = new Date(deadline).toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Jakarta',
+  });
+  return `${tanggal}, ${jam} WIB`;
+}

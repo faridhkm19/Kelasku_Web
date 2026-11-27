@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, HelpCircle, Bell } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { saringNotifikasi } from '../utils/notifikasi';
 
 const JUDUL_HALAMAN = {
   '/': 'Halaman Utama',
@@ -11,14 +12,15 @@ const JUDUL_HALAMAN = {
   '/kas': 'Kas Kelas',
 };
 
-// prop notifikasi akan dipakai Panel Notifikasi pada tahap berikutnya
 // eslint-disable-next-line react/prop-types
-function Header({ onToggleSidebar }) {
+function Header({ onToggleSidebar, notifikasi, onBukaNotifikasi }) {
   const { isLoggedIn, roles, logout } = useAuth();
   const location = useLocation();
   const [menuProfilTerbuka, setMenuProfilTerbuka] = useState(false);
 
   const judul = JUDUL_HALAMAN[location.pathname] || 'KelasKu';
+  const { tugasBaru } = saringNotifikasi(notifikasi);
+  const jumlahBelumDilihat = tugasBaru.length;
 
   function handleKeluar() {
     logout();
@@ -52,10 +54,16 @@ function Header({ onToggleSidebar }) {
         </button>
         <button
           type="button"
+          onClick={onBukaNotifikasi}
           aria-label="Notifikasi"
-          className="flex h-10 w-10 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-50"
+          className="relative flex h-10 w-10 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-50"
         >
           <Bell size={20} />
+          {jumlahBelumDilihat > 0 && (
+            <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary-500 px-1 text-[10px] font-bold text-white">
+              {jumlahBelumDilihat}
+            </span>
+          )}
         </button>
 
         <div className="relative">
