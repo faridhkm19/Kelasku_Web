@@ -1,7 +1,13 @@
 const VARIAN = {
   aktif: 'bg-success-50 text-success-700',
   nonaktif: 'bg-neutral-100 text-neutral-500',
+  tugas: 'bg-accent-100 text-accent-600',
+  ujian: 'bg-accent-100 text-accent-600',
+  materi: 'bg-primary-100 text-primary-700',
 };
+
+// Ujian memakai warna yang sama dengan Tugas, Design_System.md tidak
+// mendaftarkan pasangan warna terpisah untuknya.
 
 // eslint-disable-next-line react/prop-types
 function Badge({ variant, children }) {
@@ -17,8 +23,3 @@ function Badge({ variant, children }) {
 }
 
 export default Badge;
-
-// Catatan, varian lain (Tugas, Materi, Pemasukan, Pengeluaran, Terkunci,
-// H-1, H-3) akan ditambahkan ke VARIAN ini saat modul yang membutuhkannya
-// dibangun, sesuai pasangan warna di Design_System.md Bagian 6.2, bukan
-// ditambahkan sekaligus sekarang tanpa kebutuhan nyata.

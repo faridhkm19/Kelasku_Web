@@ -33,3 +33,20 @@ export function formatTenggatWib(deadline) {
   });
   return `${tanggal}, ${jam} WIB`;
 }
+
+// NFR-17: samakan kunci tanggal YYYY-MM-DD ke zona waktu Indonesia Barat
+export function keTanggalWib(nilaiTanggal) {
+  return new Date(nilaiTanggal).toLocaleDateString('en-CA', {
+    timeZone: 'Asia/Jakarta',
+  });
+}
+
+export function formatTanggalLengkap(kunciTanggal) {
+  return new Date(`${kunciTanggal}T12:00:00+07:00`).toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Jakarta',
+  });
+}
