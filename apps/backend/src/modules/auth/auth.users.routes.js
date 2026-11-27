@@ -5,6 +5,8 @@ const authController = require('./auth.controller');
 
 const router = express.Router();
 
+router.get('/', authenticate, authorize('KETUA_KELAS'), authController.daftarUsers);
+
 router.put(
   '/:id/reset-password',
   authenticate,

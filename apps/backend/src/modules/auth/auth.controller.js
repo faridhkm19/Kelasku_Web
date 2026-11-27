@@ -36,4 +36,13 @@ async function resetPasswordOlehKetuaKelas(req, res, next) {
   }
 }
 
-module.exports = { login, gantiPasswordSendiri, resetPasswordOlehKetuaKelas };
+async function daftarUsers(req, res, next) {
+  try {
+    const data = await authService.daftarUsers();
+    res.status(200).json(data);
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { login, gantiPasswordSendiri, resetPasswordOlehKetuaKelas, daftarUsers };

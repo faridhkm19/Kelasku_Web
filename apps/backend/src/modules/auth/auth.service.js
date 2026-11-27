@@ -97,4 +97,20 @@ async function resetPasswordOlehKetuaKelas(targetUserId, passwordBaru) {
   };
 }
 
-module.exports = { login, gantiPasswordSendiri, resetPasswordOlehKetuaKelas };
+async function daftarUsers() {
+  const users = await prisma.user.findMany({
+    include: {
+      mahasiswa: { select: { nama: true } },
+      roles: true,
+    },
+    orderBy: { mahasiswa: { nama: 'asc' } },
+  });
+
+  return users.map((u) => ({
+    id: u.id,
+    nama: u.mahasiswa.nama,
+    roles: u.roles.map((r) => r.role),
+  }));
+}
+
+module.exports = { login, gantiPasswordSendiri, resetPasswordOlehKetuaKelas, daftarUsers };
