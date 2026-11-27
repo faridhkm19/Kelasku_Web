@@ -8,24 +8,8 @@ import '@fullcalendar/react/skeleton.css';
 import '@fullcalendar/react/themes/classic/theme.css';
 import '@fullcalendar/react/themes/classic/palette.css';
 import { Calendar, ChevronLeft, ChevronRight, ClipboardList, Eye } from 'lucide-react';
+import { formatTanggalLengkap, keTanggalWib } from '../../../utils/format';
 import '../../../styles/fullcalendar-theme.css';
-
-// NFR-17: samakan kunci tanggal YYYY-MM-DD ke zona waktu Indonesia Barat
-function keTanggalWib(nilaiTanggal) {
-  return new Date(nilaiTanggal).toLocaleDateString('en-CA', {
-    timeZone: 'Asia/Jakarta',
-  });
-}
-
-function formatTanggalLengkap(kunciTanggal) {
-  return new Date(`${kunciTanggal}T12:00:00+07:00`).toLocaleDateString('id-ID', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'Asia/Jakarta',
-  });
-}
 
 // eslint-disable-next-line react/prop-types
 function KalenderTugasMateri({ kalender }) {
