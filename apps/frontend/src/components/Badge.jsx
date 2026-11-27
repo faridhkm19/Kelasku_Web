@@ -4,6 +4,7 @@ const VARIAN = {
   tugas: 'bg-accent-100 text-accent-600',
   ujian: 'bg-accent-100 text-accent-600',
   materi: 'bg-primary-100 text-primary-700',
+  terkunci: 'bg-accent-50 text-accent-600',
 };
 
 // Ujian memakai warna yang sama dengan Tugas, Design_System.md tidak
