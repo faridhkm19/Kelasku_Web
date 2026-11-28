@@ -103,12 +103,13 @@ async function ambilKasBulan(bulanStr) {
 
   const pembayaranAktif = await prisma.kasPembayaran.findMany({
     where: { kasBulanId: kasBulan.id, dibatalkanAt: null },
-    select: { mahasiswaId: true },
+    select: { id: true, mahasiswaId: true },
   });
-  const sudahBayarSet = new Set(pembayaranAktif.map((p) => p.mahasiswaId));
+  const pembayaranMap = new Map(pembayaranAktif.map((p) => [p.mahasiswaId, p.id]));
   const pembayaran = mahasiswaAktif.map((m) => ({
     ...m,
-    sudahBayar: sudahBayarSet.has(m.id),
+    sudahBayar: pembayaranMap.has(m.id),
+    pembayaranId: pembayaranMap.get(m.id) ?? null,
   }));
 
   const transaksi = await prisma.kasTransaksi.findMany({
