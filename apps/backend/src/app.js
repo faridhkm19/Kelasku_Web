@@ -4,6 +4,15 @@ const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
+app.use((req, res, next) => {
+  // System_Design.md Bagian 3.5, header ini wajib ada di seluruh
+  // respons REST API, supaya peramban dan perangkat perantara tidak
+  // menyimpan cache data yang berubah ubah seperti saldo kas atau
+  // status kelompok
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+
 // Daftar origin yang diizinkan — localhost untuk pengembangan lokal,
 // ALLOWED_ORIGIN dari env untuk domain produksi Vercel
 const allowedOrigins = [
