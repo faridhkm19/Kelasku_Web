@@ -1,10 +1,14 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, TrendingUp, TrendingDown, Wallet } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
+import { useAuth } from '../../../context/AuthContext';
 import useKasBulan from '../hooks/useKasBulan';
+import { batalkanPembayaran, batalkanTransaksi, catatPembayaran } from '../api/kasApi';
 import KartuStatistik from './KartuStatistik';
 import DonutPelunasan from './DonutPelunasan';
 import DaftarPembayaran from './DaftarPembayaran';
 import TabelTransaksi from './TabelTransaksi';
+import ModalTransaksi from './ModalTransaksi';
+import ModalAlasanBatal from './ModalAlasanBatal';
 import { formatRupiah } from '../../../utils/format';
 
 function bulanSekarang() {
@@ -27,14 +31,59 @@ function geserBulan(bulanStr, delta) {
 }
 
 function KasPage() {
+  const { roles } = useAuth();
   const [bulan, setBulan] = useState(bulanSekarang);
-  const { rekap, pembayaran, transaksi, loading, error } = useKasBulan(bulan);
+  const { rekap, pembayaran, transaksi, loading, error, muatUlang } = useKasBulan(bulan);
+  const [modalTransaksiTerbuka, setModalTransaksiTerbuka] = useState(false);
+  const [idTransaksiDibatalkan, setIdTransaksiDibatalkan] = useState(null);
+  const [errorAksi, setErrorAksi] = useState('');
+
+  // System_Design.md Bagian 7.1: hanya Bendahara yang dapat mengelola kas
+  const bolehKelola = roles.includes('BENDAHARA');
 
   const sudahBayarCount = pembayaran.filter((p) => p.sudahBayar).length;
 
+  async function handleCentang(mahasiswaId) {
+    setErrorAksi('');
+    try {
+      await catatPembayaran(bulan, mahasiswaId);
+      muatUlang();
+    } catch (err) {
+      setErrorAksi(err.response?.data?.error?.message || 'Gagal mencatat pembayaran.');
+    }
+  }
+
+  async function handleBatalPembayaran(pembayaranId) {
+    // NFR-13, Architecture.md Bagian 9: konfirmasi sebelum tindakan permanen
+    const yakin = window.confirm(
+      'Batalkan pembayaran ini? Riwayat tetap tersimpan, mahasiswa akan kembali berstatus belum bayar.',
+    );
+    if (!yakin) return;
+
+    setErrorAksi('');
+    try {
+      await batalkanPembayaran(pembayaranId);
+      muatUlang();
+    } catch (err) {
+      setErrorAksi(err.response?.data?.error?.message || 'Gagal membatalkan pembayaran.');
+    }
+  }
+
+  async function handleKonfirmasiBatalTransaksi(alasan) {
+    setErrorAksi('');
+    try {
+      await batalkanTransaksi(idTransaksiDibatalkan, alasan);
+      muatUlang();
+    } catch (err) {
+      setErrorAksi(err.response?.data?.error?.message || 'Gagal membatalkan transaksi.');
+    } finally {
+      setIdTransaksiDibatalkan(null);
+    }
+  }
+
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between rounded-lg bg-white p-4 shadow-card md:mb-6 md:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-4 shadow-card md:mb-6 md:p-6">
         <div className="flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary-100 text-primary-700">
             <Wallet size={16} />
@@ -60,6 +109,15 @@ function KasPage() {
           >
             <ChevronRight size={16} />
           </button>
+          {bolehKelola && (
+            <button
+              type="button"
+              onClick={() => setModalTransaksiTerbuka(true)}
+              className="flex min-h-[40px] items-center gap-1 rounded-md bg-primary-500 px-3 py-2 text-sm font-semibold text-white hover:bg-primary-600"
+            >
+              <Plus size={16} /> Tambah Transaksi
+            </button>
+          )}
         </div>
       </div>
 
@@ -68,6 +126,8 @@ function KasPage() {
 
       {!loading && !error && (
         <>
+          {errorAksi && <p className="mb-3 text-sm text-danger-500">{errorAksi}</p>}
+
           <div className="mb-4 grid gap-3 md:mb-6 md:grid-cols-3">
             <KartuStatistik
               icon={Wallet}
@@ -110,13 +170,36 @@ function KasPage() {
           <div className="mb-4 md:mb-6">
             <DaftarPembayaran
               pembayaran={pembayaran}
-              bolehKelola={false}
-              onCentang={() => {}}
-              onBatal={() => {}}
+              bolehKelola={bolehKelola}
+              onCentang={handleCentang}
+              onBatal={handleBatalPembayaran}
             />
           </div>
 
-          <TabelTransaksi transaksi={transaksi} bolehKelola={false} onBatal={() => {}} />
+          <TabelTransaksi
+            transaksi={transaksi}
+            bolehKelola={bolehKelola}
+            onBatal={(id) => setIdTransaksiDibatalkan(id)}
+          />
+        </>
+      )}
+
+      {bolehKelola && (
+        <>
+          <ModalTransaksi
+            open={modalTransaksiTerbuka}
+            bulan={bulan}
+            onClose={() => setModalTransaksiTerbuka(false)}
+            onBerhasilSimpan={() => {
+              setModalTransaksiTerbuka(false);
+              muatUlang();
+            }}
+          />
+          <ModalAlasanBatal
+            open={Boolean(idTransaksiDibatalkan)}
+            onClose={() => setIdTransaksiDibatalkan(null)}
+            onKonfirmasi={handleKonfirmasiBatalTransaksi}
+          />
         </>
       )}
     </div>
