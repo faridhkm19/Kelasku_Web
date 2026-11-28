@@ -1,38 +1,124 @@
 import { useState } from 'react';
-import { Users } from 'lucide-react';
+import { Lock, Shuffle, Users } from 'lucide-react';
+import { useAuth } from '../../../context/AuthContext';
 import useMataKuliahRingkas from '../hooks/useMataKuliahRingkas';
 import useKelompok from '../hooks/useKelompok';
+import useMahasiswaAktif from '../hooks/useMahasiswaAktif';
+import { kunciKelompok, spinKelompok } from '../api/kelompokApi';
 import KartuKelompok from './KartuKelompok';
+import ModalKonfigurasiSpin from './ModalKonfigurasiSpin';
+import ModalSpinAnimasi from './ModalSpinAnimasi';
+
+// FR-35, System_Design.md Bagian 7.1: PJ hanya mengelola mata kuliah miliknya; Ketua Kelas boleh semua
+function bolehKelolaMatkul(matkulId, roles, userId, daftarMataKuliah) {
+  if (roles.includes('KETUA_KELAS')) return true;
+  if (!roles.includes('PJ')) return false;
+  const mk = daftarMataKuliah.find((m) => m.id === Number(matkulId));
+  return mk?.pjId === userId;
+}
 
 function KelompokPage() {
+  const { roles, userId } = useAuth();
   const { data: daftarMataKuliah, loading: loadingMatkul } = useMataKuliahRingkas();
+  const { data: mahasiswaAktif } = useMahasiswaAktif();
   const [matkulDipilih, setMatkulDipilih] = useState('');
+  const [modalKonfigurasiTerbuka, setModalKonfigurasiTerbuka] = useState(false);
+  const [konfigurasiSpin, setKonfigurasiSpin] = useState(null);
+  const [errorKunci, setErrorKunci] = useState('');
+  const [mengunci, setMengunci] = useState(false);
 
   const matkulId =
     matkulDipilih || (daftarMataKuliah.length > 0 ? String(daftarMataKuliah[0].id) : '');
 
-  const { terkunci, kelompok, loading, error } = useKelompok(matkulId || null);
+  const { terkunci, kelompok, loading, error, muatUlang } = useKelompok(matkulId || null);
+
+  const bolehKelola = matkulId
+    ? bolehKelolaMatkul(matkulId, roles, userId, daftarMataKuliah)
+    : false;
+
+  function handleLanjutSpin(jumlahKelompok, dikecualikan) {
+    setModalKonfigurasiTerbuka(false);
+    setKonfigurasiSpin({
+      jumlahKelompok,
+      dikecualikan,
+      // Jalankan POST spin sekali di event handler agar React StrictMode tidak mengirim dua request bersamaan
+      spinPromise: spinKelompok(matkulId, { jumlahKelompok, dikecualikan }),
+    });
+  }
+
+  function handleSetelahSpin() {
+    setKonfigurasiSpin(null);
+    muatUlang();
+  }
+
+  async function handleKunci() {
+    // NFR-13, Architecture.md Bagian 9: konfirmasi sebelum tindakan permanen
+    const yakin = window.confirm(
+      'Kunci hasil kelompok untuk mata kuliah ini? Setelah dikunci, hasil tidak bisa diacak ulang.',
+    );
+    if (!yakin) return;
+
+    setErrorKunci('');
+    setMengunci(true);
+    try {
+      await kunciKelompok(matkulId);
+      muatUlang();
+    } catch (err) {
+      setErrorKunci(err.response?.data?.error?.message || 'Gagal mengunci hasil kelompok.');
+    } finally {
+      setMengunci(false);
+    }
+  }
 
   if (loadingMatkul) return <p className="text-neutral-500">Memuat daftar mata kuliah...</p>;
 
   return (
     <div>
-      <div className="mb-4 flex flex-col gap-2 rounded-lg bg-white p-4 shadow-card sm:flex-row sm:items-center sm:gap-3 md:mb-6 md:p-6">
-        <label htmlFor="kelompok-matkul" className="text-sm font-medium text-neutral-700">
-          Pilih Mata Kuliah:
-        </label>
-        <select
-          id="kelompok-matkul"
-          value={matkulId}
-          onChange={(e) => setMatkulDipilih(e.target.value)}
-          className="rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 focus:border-primary-500 focus:outline-none"
-        >
-          {daftarMataKuliah.map((mk) => (
-            <option key={mk.id} value={mk.id}>
-              {mk.nama}
-            </option>
-          ))}
-        </select>
+      <div className="mb-4 flex flex-col gap-3 rounded-lg bg-white p-4 shadow-card md:mb-6 md:flex-row md:items-center md:justify-between md:p-6">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+          <label htmlFor="kelompok-matkul" className="text-sm font-medium text-neutral-700">
+            Pilih Mata Kuliah:
+          </label>
+          <select
+            id="kelompok-matkul"
+            value={matkulId}
+            onChange={(e) => {
+              setMatkulDipilih(e.target.value);
+              setErrorKunci('');
+            }}
+            className="rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 focus:border-primary-500 focus:outline-none"
+          >
+            {daftarMataKuliah.map((mk) => (
+              <option key={mk.id} value={mk.id}>
+                {mk.nama}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {bolehKelola && (
+          <div className="flex flex-wrap gap-2">
+            {!terkunci && (
+              <button
+                type="button"
+                onClick={() => setModalKonfigurasiTerbuka(true)}
+                className="flex min-h-[40px] items-center gap-1 rounded-md bg-primary-500 px-3 py-2 text-sm font-semibold text-white hover:bg-primary-600"
+              >
+                <Shuffle size={16} /> {kelompok.length > 0 ? 'Acak Ulang' : 'Acak Kelompok'}
+              </button>
+            )}
+            {!terkunci && kelompok.length > 0 && (
+              <button
+                type="button"
+                onClick={handleKunci}
+                disabled={mengunci}
+                className="flex min-h-[40px] items-center gap-1 rounded-md border border-accent-500 px-3 py-2 text-sm font-semibold text-accent-600 hover:bg-accent-50 disabled:opacity-50"
+              >
+                <Lock size={16} /> {mengunci ? 'Mengunci...' : 'Kunci Hasil'}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {loading && <p className="text-neutral-500">Memuat data kelompok...</p>}
@@ -49,12 +135,35 @@ function KelompokPage() {
         </div>
       )}
 
+      {errorKunci && <p className="mb-3 text-sm text-danger-500">{errorKunci}</p>}
+
       {!loading && !error && kelompok.length > 0 && (
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {kelompok.map((k) => (
             <KartuKelompok key={k.id} kelompok={k} terkunci={terkunci} />
           ))}
         </div>
+      )}
+
+      {bolehKelola && (
+        <>
+          <ModalKonfigurasiSpin
+            open={modalKonfigurasiTerbuka}
+            mahasiswaAktif={mahasiswaAktif}
+            onClose={() => setModalKonfigurasiTerbuka(false)}
+            onLanjutSpin={handleLanjutSpin}
+          />
+          <ModalSpinAnimasi
+            open={Boolean(konfigurasiSpin)}
+            matkulId={matkulId}
+            mahasiswaAktif={mahasiswaAktif}
+            jumlahKelompok={konfigurasiSpin?.jumlahKelompok}
+            dikecualikan={konfigurasiSpin?.dikecualikan ?? []}
+            spinPromise={konfigurasiSpin?.spinPromise}
+            onClose={() => setKonfigurasiSpin(null)}
+            onBerhasilSpin={handleSetelahSpin}
+          />
+        </>
       )}
     </div>
   );

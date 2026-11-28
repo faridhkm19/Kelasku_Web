@@ -41,79 +41,85 @@ async function daftarKelompok(matkulId, user) {
 async function spinKelompok(matkulId, jumlahKelompok, dikecualikan, user) {
   await pastikanBolehKelolaMataKuliah(user, matkulId);
 
-  return prisma.$transaction(async (tx) => {
-    const existing = await tx.kelompok.findFirst({ where: { matkulId } });
+  return prisma.$transaction(
+    async (tx) => {
+      // Kunci baris mata_kuliah agar permintaan spin/kunci bersamaan untuk matkulId yang sama tidak bertabrakan
+      const matkulRows =
+        await tx.$queryRaw`SELECT id FROM mata_kuliah WHERE id = ${matkulId} FOR UPDATE`;
+      if (matkulRows.length === 0) {
+        throw new AppError('Mata kuliah tidak ditemukan', 404);
+      }
 
-    // FR-34: tolak spin jika hasil sudah dikunci
-    if (existing && existing.terkunci) {
-      throw new AppError('Hasil kelompok untuk mata kuliah ini sudah dikunci', 409);
-    }
+      const existing = await tx.kelompok.findFirst({ where: { matkulId } });
 
-    const mahasiswaEligible = await tx.mahasiswa.findMany({
-      where: { aktif: true, id: { notIn: dikecualikan } },
-      select: { id: true },
-    });
+      // FR-34: tolak spin jika hasil sudah dikunci
+      if (existing && existing.terkunci) {
+        throw new AppError('Hasil kelompok untuk mata kuliah ini sudah dikunci', 409);
+      }
 
-    // FR-29: jumlah kelompok minimal 2, maksimal sebanyak mahasiswa yang disertakan
-    if (jumlahKelompok > mahasiswaEligible.length) {
-      throw new AppError(
-        `Jumlah kelompok tidak boleh melebihi jumlah mahasiswa yang tersedia (${mahasiswaEligible.length})`,
-        400
-      );
-    }
-
-    const spinSebelumnya = existing ? existing.jumlahSpin : 0;
-
-    if (existing) {
-      const kelompokLama = await tx.kelompok.findMany({
-        where: { matkulId },
+      const mahasiswaEligible = await tx.mahasiswa.findMany({
+        where: { aktif: true, id: { notIn: dikecualikan } },
         select: { id: true },
       });
-      const idLama = kelompokLama.map((k) => k.id);
-      await tx.anggotaKelompok.deleteMany({ where: { kelompokId: { in: idLama } } });
-      await tx.kelompok.deleteMany({ where: { matkulId } });
-    }
 
-    // FR-31: pengacakan Fisher Yates di sisi server
-    const urutanAcak = fisherYatesShuffle(mahasiswaEligible.map((m) => m.id));
+      // FR-29: jumlah kelompok minimal 2, maksimal sebanyak mahasiswa yang disertakan
+      if (jumlahKelompok > mahasiswaEligible.length) {
+        throw new AppError(
+          `Jumlah kelompok tidak boleh melebihi jumlah mahasiswa yang tersedia (${mahasiswaEligible.length})`,
+          400
+        );
+      }
 
-    const kelompokBaru = [];
-    for (let nomor = 1; nomor <= jumlahKelompok; nomor++) {
-      const kelompok = await tx.kelompok.create({
-        data: {
-          matkulId,
-          nomor,
-          nama: `Kelompok ${nomor}`,
-          jumlahSpin: spinSebelumnya + 1,
-        },
+      const spinSebelumnya = existing ? existing.jumlahSpin : 0;
+
+      if (existing) {
+        await tx.anggotaKelompok.deleteMany({ where: { matkulId } });
+        await tx.kelompok.deleteMany({ where: { matkulId } });
+      }
+
+      // FR-31: pengacakan Fisher Yates di sisi server
+      const urutanAcak = fisherYatesShuffle(mahasiswaEligible.map((m) => m.id));
+
+      const dataKelompok = Array.from({ length: jumlahKelompok }, (_, idx) => ({
+        matkulId,
+        nomor: idx + 1,
+        nama: `Kelompok ${idx + 1}`,
+        jumlahSpin: spinSebelumnya + 1,
+      }));
+      const kelompokBaru = await tx.kelompok.createManyAndReturn({
+        data: dataKelompok,
       });
-      kelompokBaru.push(kelompok);
-    }
+      kelompokBaru.sort((a, b) => a.nomor - b.nomor);
 
-    // FR-32: dibagikan bergiliran lewat bagiKelompokBergiliran, selisih antar kelompok maksimal 1
-    const pembagian = bagiKelompokBergiliran(urutanAcak, jumlahKelompok);
-    for (let k = 0; k < pembagian.length; k++) {
-      for (const mahasiswaId of pembagian[k]) {
-        await tx.anggotaKelompok.create({
-          data: {
+      // FR-32: dibagikan bergiliran lewat bagiKelompokBergiliran, selisih antar kelompok maksimal 1
+      const pembagian = bagiKelompokBergiliran(urutanAcak, jumlahKelompok);
+      const dataAnggota = [];
+      for (let k = 0; k < pembagian.length; k++) {
+        for (const mahasiswaId of pembagian[k]) {
+          dataAnggota.push({
             kelompokId: kelompokBaru[k].id,
             mahasiswaId,
             matkulId,
-          },
-        });
+          });
+        }
       }
-    }
 
-    return tx.kelompok.findMany({
-      where: { matkulId },
-      orderBy: { nomor: 'asc' },
-      include: {
-        anggota: {
-          include: { mahasiswa: { select: { id: true, nama: true, npm: true } } },
+      if (dataAnggota.length > 0) {
+        await tx.anggotaKelompok.createMany({ data: dataAnggota });
+      }
+
+      return tx.kelompok.findMany({
+        where: { matkulId },
+        orderBy: { nomor: 'asc' },
+        include: {
+          anggota: {
+            include: { mahasiswa: { select: { id: true, nama: true, npm: true } } },
+          },
         },
-      },
-    });
-  });
+      });
+    },
+    { timeout: 15000 }
+  );
 }
 
 async function kunciKelompok(matkulId, user) {
@@ -122,6 +128,12 @@ async function kunciKelompok(matkulId, user) {
   // System_Design.md Bagian 6.1, dibungkus transaksi supaya pemeriksaan
   // status dan penulisan status baru tidak bisa disisipi permintaan lain
   return prisma.$transaction(async (tx) => {
+    const matkulRows =
+      await tx.$queryRaw`SELECT id FROM mata_kuliah WHERE id = ${matkulId} FOR UPDATE`;
+    if (matkulRows.length === 0) {
+      throw new AppError('Mata kuliah tidak ditemukan', 404);
+    }
+
     const kelompok = await tx.kelompok.findFirst({ where: { matkulId } });
 
     if (!kelompok || kelompok.terkunci) {
