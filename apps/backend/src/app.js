@@ -13,14 +13,29 @@ app.use((req, res, next) => {
   next();
 });
 
-// Daftar origin yang diizinkan — localhost untuk pengembangan lokal,
-// ALLOWED_ORIGIN dari env untuk domain produksi Vercel
-const allowedOrigins = [
-  'http://localhost:5173',
-  process.env.ALLOWED_ORIGIN,
-].filter(Boolean); // saring nilai kosong atau undefined
+// Architecture.md Bagian 6.1 & System_Design.md Bagian 11:
+// izinkan domain produksi dari env, localhost pengembangan, serta domain preview Vercel
+const originProduksi = process.env.ALLOWED_ORIGIN;
+const POLA_PREVIEW_VERCEL = /^https:\/\/kelasku-frontend-[a-z0-9-]+-farid-hakim\.vercel\.app$/;
+const originLokal = ['http://localhost:5173'];
 
-app.use(cors({ origin: allowedOrigins }));
+const opsiCors = {
+  origin(origin, callback) {
+    // Permintaan tanpa header Origin (curl, Postman, proses sisi server lain)
+    // tetap diizinkan, konsisten dengan pengujian header Cache-Control
+    if (!origin) return callback(null, true);
+
+    const diizinkan =
+      origin === originProduksi ||
+      originLokal.includes(origin) ||
+      POLA_PREVIEW_VERCEL.test(origin);
+
+    if (diizinkan) return callback(null, true);
+    return callback(new Error('Origin tidak diizinkan oleh kebijakan CORS'));
+  },
+};
+
+app.use(cors(opsiCors));
 app.use(express.json());
 
 app.use('/api/auth', require('./modules/auth/auth.routes'));

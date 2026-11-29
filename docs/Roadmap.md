@@ -165,6 +165,11 @@ Tabel berikut memetakan fase di roadmap ini ke linimasa delapan minggu yang suda
 - [ ] Dialog konfirmasi pada seluruh tindakan permanen, mengunci kelompok, menonaktifkan mahasiswa, membatalkan pembayaran
 - [ ] Header `Cache-Control: no-store` pada seluruh respons API (System_Design.md Bagian 3.5)
 
+> **Catatan.** Satu tahap tambahan di luar urutan di atas dikerjakan
+> di antara Fase 6 dan Fase 7, mengizinkan ALLOWED_ORIGIN backend
+> untuk environment Preview, bukan hanya Production, supaya pengujian
+> manual QA di Fase 7 bisa memakai deployment preview sungguhan.
+
 ---
 
 ## Fase 7, Pengujian
