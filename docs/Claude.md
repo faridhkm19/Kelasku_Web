@@ -68,7 +68,7 @@ Sepuluh hal berikut sering jadi sumber kesalahan kalau Claude bekerja hanya berd
 | Saldo kas | Dihitung ulang penuh dari riwayat transaksi setiap diminta, tidak ada kolom saldo tersimpan | System_Design.md 3.4 |
 | Lampiran tugas, materi, bukti transaksi | Tautan eksternal saja, wajib diawali http atau https, tidak ada unggah berkas ke server | System_Design.md 7.2 |
 | Logika bisnis | Selalu di lapisan service Express, tidak pernah lewat trigger atau stored procedure PostgreSQL | System_Design.md 2.12 |
-| Daftar mahasiswa publik | Hanya nama, NPM, status aktif, dan aksi edit, email dan nomor HP tidak pernah ikut terkirim lewat endpoint ini | System_Design.md 7.4 |
+| Data kontak mahasiswa | Kolom `email` dan `no_hp` ditiadakan dari tabel `mahasiswa`, API, dan formulir | System_Design.md 7.4 |
 | Pengujian otomatis | Vitest, cakupannya dibatasi ketat ke Fisher Yates, `hitungRekapKas`, dan skema Zod krusial saja | Architecture.md Bagian 4 |
 | Pembatasan permintaan | Hanya kunci akun setelah lima kali gagal masuk (FR-4), tidak ada pembatasan umum per IP di rilis 1.0 | System_Design.md 7.5 |
 | Jenis materi | Masih kolom teks bebas, belum jadi ENUM tetap, menunggu konfirmasi PJ Mata Kuliah | System_Design.md 2.5 |

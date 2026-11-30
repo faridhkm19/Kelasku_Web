@@ -11,8 +11,6 @@ async function main() {
         data: {
           npm: `1000000${i + 1}`,
           nama: `Mahasiswa Contoh ${i + 1}`,
-          email: `mahasiswa.contoh${i + 1}@contoh.ac.id`,
-          noHp: `08000000000${i + 1}`,
           aktif: true,
         },
       })
@@ -39,8 +37,6 @@ async function main() {
     data: {
       npm: npmKetuaKelasContoh,
       nama: 'Ketua Kelas (Akun Pengembangan)',
-      email: 'ketua.kelas.dev@contoh.ac.id',
-      noHp: '080000000099',
       aktif: true,
     },
   });

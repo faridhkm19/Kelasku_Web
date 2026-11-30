@@ -3,7 +3,7 @@ import { Check } from 'lucide-react';
 import Modal from '../../../components/Modal';
 import { detailMahasiswa, tambahMahasiswa, updateMahasiswa } from '../api/mahasiswaApi';
 
-const KOSONG = { npm: '', nama: '', email: '', noHp: '' };
+const KOSONG = { npm: '', nama: '' };
 
 // eslint-disable-next-line react/prop-types
 function FormMahasiswa({ id, onClose, onBerhasilSimpan }) {
@@ -14,7 +14,6 @@ function FormMahasiswa({ id, onClose, onBerhasilSimpan }) {
   const [memuat, setMemuat] = useState(mode === 'edit');
   const [mengirim, setMengirim] = useState(false);
 
-  // System_Design.md Bagian 7.4: email & noHp hanya diambil lewat endpoint detail
   useEffect(() => {
     if (mode !== 'edit') return;
     let aktif = true;
@@ -24,8 +23,6 @@ function FormMahasiswa({ id, onClose, onBerhasilSimpan }) {
           setForm({
             npm: data.npm ?? '',
             nama: data.nama ?? '',
-            email: data.email ?? '',
-            noHp: data.noHp ?? '',
           });
         }
       })
@@ -103,36 +100,6 @@ function FormMahasiswa({ id, onClose, onBerhasilSimpan }) {
           className="w-full rounded-md border border-neutral-200 px-3 py-2 text-sm placeholder:text-neutral-400 focus:border-primary-500 focus:outline-none"
         />
         {fieldErrors.nama && <p className="mt-1 text-xs text-danger-500">{fieldErrors.nama}</p>}
-      </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          <label className="mb-1 block text-sm font-medium text-neutral-700">
-            Email <span className="text-danger-500">*</span>
-          </label>
-          <input
-            type="email"
-            placeholder="nama@student.gunadarma.ac.id"
-            value={form.email}
-            onChange={(e) => ubahField('email', e.target.value)}
-            className="w-full rounded-md border border-neutral-200 px-3 py-2 text-sm placeholder:text-neutral-400 focus:border-primary-500 focus:outline-none"
-          />
-          {fieldErrors.email && (
-            <p className="mt-1 text-xs text-danger-500">{fieldErrors.email}</p>
-          )}
-        </div>
-        <div>
-          <label className="mb-1 block text-sm font-medium text-neutral-700">
-            Nomor HP <span className="text-danger-500">*</span>
-          </label>
-          <input
-            type="text"
-            placeholder="08123456789"
-            value={form.noHp}
-            onChange={(e) => ubahField('noHp', e.target.value)}
-            className="w-full rounded-md border border-neutral-200 px-3 py-2 text-sm placeholder:text-neutral-400 focus:border-primary-500 focus:outline-none"
-          />
-          {fieldErrors.noHp && <p className="mt-1 text-xs text-danger-500">{fieldErrors.noHp}</p>}
-        </div>
       </div>
 
       {error && <p className="rounded-md bg-danger-50 px-3 py-2 text-sm text-danger-500">{error}</p>}

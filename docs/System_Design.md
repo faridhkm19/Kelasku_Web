@@ -120,8 +120,6 @@ Bagian ini adalah sumber kebenaran tunggal untuk `schema.prisma`, menggantikan d
 | id | SERIAL, PK | |
 | npm | CHAR(8), UNIQUE | CHECK hanya angka, 8 digit |
 | nama | VARCHAR(100) | |
-| email | VARCHAR(100), UNIQUE | |
-| no_hp | VARCHAR(15) | |
 | aktif | BOOLEAN | Bawaan true |
 
 ### 2.3 users
@@ -346,9 +344,9 @@ Struktur `notifikasi` berisi seluruh tugas dengan deadline dalam rentang tiga ha
 
 | Metode | Endpoint | Akses | Body Permintaan | Respons |
 |---|---|---|---|---|
-| GET | /api/mahasiswa | Publik | | 200, larik `{ id, npm, nama, aktif }`, tanpa email dan nomor HP |
-| GET | /api/mahasiswa/:id | Ketua Kelas | | 200, data lengkap termasuk `email` dan `noHp`, dipakai untuk mengisi formulir edit |
-| POST | /api/mahasiswa | Ketua Kelas | `{ npm, nama, email, noHp }` | |
+| GET | /api/mahasiswa | Publik | | 200, larik `{ id, npm, nama, aktif }` |
+| GET | /api/mahasiswa/:id | Ketua Kelas | | 200, data mahasiswa `{ id, npm, nama, aktif }`, dipakai untuk mengisi formulir edit |
+| POST | /api/mahasiswa | Ketua Kelas | `{ npm, nama }` | |
 | PUT | /api/mahasiswa/:id | Ketua Kelas | field yang diubah | |
 | PUT | /api/mahasiswa/:id/status | Ketua Kelas | `{ aktif }` | |
 | GET | /api/mata-kuliah | Publik | |
@@ -553,9 +551,9 @@ Seluruh kolom ini wajib diisi backend secara otomatis dari identitas pengguna pa
 
 ### 7.4 Kepatuhan terhadap UU Nomor 27 Tahun 2022
 
-SRS sebelumnya memiliki dua bagian yang saling bertentangan soal data pribadi mahasiswa, FR-21 menyebut seluruh pengguna termasuk Anggota tanpa login boleh melihat email dan nomor HP, sementara NFR-17 menyebut data pribadi hanya boleh diakses pihak yang berwenang. Tim sudah memutuskan jalan keluarnya, bukan dengan memilih salah satu dari dua kebutuhan lama itu, melainkan memisahkan tampilan daftar dari tampilan detail.
+SRS sebelumnya memiliki dua bagian yang saling bertentangan soal data pribadi mahasiswa, FR-21 menyebut seluruh pengguna termasuk Anggota tanpa login boleh melihat email dan nomor HP, sementara NFR-17 menyebut data pribadi hanya boleh diakses pihak yang berwenang.
 
-**Keputusan final.** Halaman daftar pada Profile dan Anggota, dan endpoint `GET /api/mahasiswa` yang mendukungnya, hanya menampilkan nama, NPM, status aktif, dan aksi untuk mengedit. Email dan nomor HP tidak pernah ikut terkirim lewat endpoint ini, kepada siapa pun, termasuk pengurus yang sudah login. Kedua data tersebut hanya tersedia lewat `GET /api/mahasiswa/:id`, yang dibatasi khusus untuk Ketua Kelas saat membuka formulir edit satu mahasiswa. Dengan begitu data pribadi tidak pernah tersiar lewat tampilan daftar yang dilihat banyak orang sekaligus, sekaligus tetap memungkinkan Ketua Kelas mengelola data kontak saat memang diperlukan untuk mengedit.
+**Keputusan final (diperbarui pasca QA Fase 7).** Setelah sebelumnya memisahkan tampilan daftar dan detail, tim memutuskan untuk **menghapus sepenuhnya kolom `email` dan `no_hp` dari tabel `mahasiswa`, API, serta formulir antarmuka**, karena data kontak pribadi mahasiswa tidak dibutuhkan oleh fungsi inti KelasKu. Dengan tidak menyimpan `email` dan `no_hp` sama sekali di basis data, risiko kebocoran data pribadi mahasiswa tereliminasi sepenuhnya sekaligus menjaga kepatuhan terhadap UU Nomor 27 Tahun 2022.
 
 ### 7.5 Pembatasan Permintaan
 
@@ -568,7 +566,7 @@ Rilis 1.0 hanya memakai penguncian akun setelah lima kali gagal masuk berturut t
 | Aturan | Ditegakkan di | Sumber |
 |---|---|---|
 | NPM mahasiswa dan username unik | Basis data (UNIQUE) dan Zod | FR-16 |
-| Email dan kode mata kuliah unik | Basis data (UNIQUE) | FR-16, FR-19 |
+| Kode mata kuliah unik | Basis data (UNIQUE) | FR-19 |
 | Jam selesai mata kuliah lebih besar dari jam mulai | Basis data (CHECK) | FR-19 |
 | Mahasiswa dengan riwayat kas atau kelompok tidak bisa dihapus permanen | Basis data (FK tanpa CASCADE, bawaan RESTRICT) dan lapisan aplikasi menyembunyikan tombol hapus | FR-18 |
 | Mata kuliah dengan tugas, materi, atau kelompok tidak bisa dihapus | Basis data (FK RESTRICT) | FR-21 |
@@ -581,7 +579,7 @@ Rilis 1.0 hanya memakai penguncian akun setelah lima kali gagal masuk berturut t
 | Transaksi pengeluaran wajib menyertakan bukti | Basis data (CHECK) | FR-40 |
 | Nominal transaksi harus lebih besar dari nol | Basis data (CHECK) | FR-40 |
 | Satu akun dapat memegang lebih dari satu peran, tetapi tidak boleh mencatat peran yang sama dua kali | Basis data (primary key gabungan pada user_roles, Bagian 2.13) | FR-6 |
-| Daftar mahasiswa publik tidak pernah menyertakan email dan nomor HP, hanya tersedia lewat endpoint detail khusus Ketua Kelas | Lapisan aplikasi (endpoint list dan detail dipisah secara sengaja) | System_Design.md Bagian 7.4 |
+| Data pribadi kontak mahasiswa (`email` dan `no_hp`) tidak disimpan | Kolom dihapus dari skema basis data, API, dan UI | System_Design.md Bagian 7.4 |
 | Perubahan anggota kelompok setelah hasil dikunci ditangani manual oleh Ketua Kelas di luar antarmuka aplikasi pada rilis 1.0, bukan lewat endpoint khusus | Proses operasional tim, bukan ditegakkan sistem | Diwarisi dari tahap analisis awal |
 
 ---

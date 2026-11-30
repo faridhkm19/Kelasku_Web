@@ -4,7 +4,6 @@ const AppError = require('../../lib/AppError');
 function pesanUniqueViolation(err) {
   const kolom = err.meta?.target?.[0];
   if (kolom === 'npm') return 'NPM sudah terdaftar';
-  if (kolom === 'email') return 'Email sudah terdaftar';
   return 'Data sudah terdaftar';
 }
 

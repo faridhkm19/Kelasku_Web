@@ -74,8 +74,6 @@ model Mahasiswa {
   id    Int     @id @default(autoincrement())
   npm   String  @unique @db.Char(8)
   nama  String  @db.VarChar(100)
-  email String  @unique @db.VarChar(100)
-  noHp  String  @map("no_hp") @db.VarChar(15)
   aktif Boolean @default(true)
 
   user          User?
