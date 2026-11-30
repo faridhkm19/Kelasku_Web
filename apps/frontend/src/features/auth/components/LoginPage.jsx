@@ -110,7 +110,7 @@ function LoginPage() {
           </button>
         </form>
 
-        <p className="mt-5 text-center text-xs font-medium text-primary-500">
+        <p className="mt-5 text-center text-xs font-medium text-neutral-500">
           Lupa kata sandi? Hubungi Ketua Kelas
         </p>
       </div>
