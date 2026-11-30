@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, HelpCircle, Bell } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { saringNotifikasi } from '../utils/notifikasi';
+import ModalFaq from '../components/ModalFaq';
 
 const JUDUL_HALAMAN = {
   '/': 'Halaman Utama',
@@ -17,6 +18,7 @@ function Header({ onToggleSidebar, notifikasi, onBukaNotifikasi }) {
   const { isLoggedIn, roles, logout } = useAuth();
   const location = useLocation();
   const [menuProfilTerbuka, setMenuProfilTerbuka] = useState(false);
+  const [faqTerbuka, setFaqTerbuka] = useState(false);
 
   const judul = JUDUL_HALAMAN[location.pathname] || 'KelasKu';
   const { tugasBaru } = saringNotifikasi(notifikasi);
@@ -47,7 +49,9 @@ function Header({ onToggleSidebar, notifikasi, onBukaNotifikasi }) {
       <div className="flex items-center gap-2">
         <button
           type="button"
+          onClick={() => setFaqTerbuka(true)}
           aria-label="Bantuan"
+          title="Bantuan & FAQ"
           className="flex h-10 w-10 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-50"
         >
           <HelpCircle size={20} />
@@ -104,6 +108,8 @@ function Header({ onToggleSidebar, notifikasi, onBukaNotifikasi }) {
           )}
         </div>
       </div>
+
+      <ModalFaq open={faqTerbuka} onClose={() => setFaqTerbuka(false)} />
     </header>
   );
 }
