@@ -179,7 +179,7 @@ Bendahara bertanggung jawab atas pencatatan iuran bulanan, saldo kas, dan transa
 | Kode | Kebutuhan |
 |---|---|
 | FR-15 | Seluruh pengguna dapat melihat daftar mahasiswa, daftar mata kuliah beserta jadwal dan penanggung jawabnya, serta nama dosen pengampu tiap mata kuliah. |
-| FR-16 | Ketua Kelas dapat menambah dan mengubah data mahasiswa, dengan validasi NPM unik dan format surel yang valid. |
+| FR-16 | Ketua Kelas dapat menambah dan mengubah data mahasiswa, dengan validasi NPM unik (kolom email dan nomor HP mahasiswa ditiadakan demi menjaga privasi data pribadi). |
 | FR-17 | Ketua Kelas dapat mengubah status mahasiswa menjadi aktif atau tidak aktif, dan mahasiswa berstatus tidak aktif dikecualikan dari perhitungan kas maupun pembagian kelompok. |
 | FR-18 | Sistem tidak mengizinkan penghapusan permanen mahasiswa yang sudah memiliki riwayat kas atau kelompok, dan Ketua Kelas hanya dapat mengubah statusnya menjadi tidak aktif. |
 | FR-19 | Ketua Kelas dapat menambah, mengubah, dan menghapus data mata kuliah, dengan validasi kode mata kuliah unik dan jam selesai lebih besar dari jam mulai. |

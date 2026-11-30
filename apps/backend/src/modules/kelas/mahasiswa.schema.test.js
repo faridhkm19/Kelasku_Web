@@ -2,12 +2,10 @@
 const { tambahMahasiswaSchema } = require('./mahasiswa.schema');
 
 describe('tambahMahasiswaSchema, validasi NPM (FR-16)', () => {
-  it('menerima NPM 8 digit angka beserta data lain yang valid', () => {
+  it('menerima NPM 8 digit angka beserta nama yang valid', () => {
     const hasil = tambahMahasiswaSchema.safeParse({
       npm: '99999999',
       nama: 'Contoh',
-      email: 'contoh@test.ac.id',
-      noHp: '080000000000',
     });
     expect(hasil.success).toBe(true);
   });
@@ -16,8 +14,6 @@ describe('tambahMahasiswaSchema, validasi NPM (FR-16)', () => {
     const hasil = tambahMahasiswaSchema.safeParse({
       npm: '123',
       nama: 'Contoh',
-      email: 'contoh@test.ac.id',
-      noHp: '080000000000',
     });
     expect(hasil.success).toBe(false);
   });

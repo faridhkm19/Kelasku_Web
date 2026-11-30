@@ -11,8 +11,6 @@ async function main() {
     data: {
       npm,
       nama: 'Akun QA Bendahara (Pengembangan)',
-      email: 'qa.bendahara.dev@contoh.ac.id',
-      noHp: '080000000088',
       aktif: true,
     },
   });

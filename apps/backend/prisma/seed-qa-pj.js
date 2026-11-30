@@ -11,8 +11,6 @@ async function main() {
     data: {
       npm,
       nama: 'Akun QA PJ Mata Kuliah (Pengembangan)',
-      email: 'qa.pj.dev@contoh.ac.id',
-      noHp: '080000000077',
       aktif: true,
     },
   });
