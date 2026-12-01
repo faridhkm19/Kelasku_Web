@@ -1,0 +1,39 @@
+{
+  "mahasiswa": [
+    {
+      "npm": "10000001",
+      "nama": "Nama Mahasiswa Contoh 1"
+    },
+    {
+      "npm": "10000002",
+      "nama": "Nama Mahasiswa Contoh 2"
+    }
+  ],
+  "pengurus": [
+    {
+      "npm": "10000101",
+      "nama": "Nama Ketua Kelas Contoh",
+      "username": "10000101",
+      "roles": ["KETUA_KELAS"]
+    },
+    {
+      "npm": "10000102",
+      "nama": "Nama PJ dan Bendahara Contoh",
+      "username": "10000102",
+      "roles": ["PJ", "BENDAHARA"]
+    }
+  ],
+  "mataKuliah": [
+    {
+      "kode": "MK301",
+      "nama": "Mata Kuliah Contoh",
+      "sks": 3,
+      "dosen": "Nama Dosen Contoh",
+      "hari": "SENIN",
+      "jamMulai": "08:00",
+      "jamSelesai": "10:00",
+      "ruang": "D401",
+      "pjUsername": "10000102"
+    }
+  ]
+}
