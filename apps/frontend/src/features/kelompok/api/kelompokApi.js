@@ -14,3 +14,8 @@ export async function kunciKelompok(matkulId) {
   const res = await api.post(`/api/kelompok/${matkulId}/kunci`);
   return res.data;
 }
+
+export async function bukaKunciKelompok(matkulId) {
+  const res = await api.post(`/api/kelompok/${matkulId}/buka-kunci`);
+  return res.data;
+}

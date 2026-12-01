@@ -35,9 +35,9 @@ const DAFTAR_FAQ = [
   },
   {
     id: 'kelompok-terkunci',
-    tanya: 'Kenapa hasil pembagian kelompok yang sudah dikunci tidak bisa diubah?',
+    tanya: 'Kenapa hasil pembagian kelompok yang sudah dikunci tidak bisa langsung diacak ulang?',
     jawab:
-      'Setelah dikunci oleh PJ atau Ketua Kelas, daftar kelompok bersifat final agar tidak berubah lagi dan dapat dilihat secara terbuka oleh seluruh anggota kelas.',
+      'Selama berstatus Terkunci, hasil kelompok bersifat final dan dapat dilihat seluruh anggota kelas. Bila perlu diacak ulang, PJ Mata Kuliah terkait atau Ketua Kelas harus menekan tombol Buka Kunci terlebih dahulu.',
   },
   {
     id: 'loading-awal',

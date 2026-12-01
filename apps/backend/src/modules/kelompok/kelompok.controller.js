@@ -37,4 +37,14 @@ async function kunci(req, res, next) {
   }
 }
 
-module.exports = { daftar, spin, kunci };
+async function bukaKunci(req, res, next) {
+  try {
+    const matkulId = Number(req.params.matkulId);
+    await kelompokService.bukaKunciKelompok(matkulId, req.user);
+    res.status(200).json({ message: 'Kunci hasil kelompok berhasil dibuka' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { daftar, spin, kunci, bukaKunci };

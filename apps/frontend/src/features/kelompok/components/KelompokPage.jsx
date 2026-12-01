@@ -1,13 +1,35 @@
 import { useState } from 'react';
-import { Lock, Shuffle, Users } from 'lucide-react';
+import { Lock, Shuffle, Unlock, Users } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import useMataKuliahRingkas from '../hooks/useMataKuliahRingkas';
 import useKelompok from '../hooks/useKelompok';
 import useMahasiswaAktif from '../hooks/useMahasiswaAktif';
-import { kunciKelompok, spinKelompok } from '../api/kelompokApi';
+import { bukaKunciKelompok, kunciKelompok, spinKelompok } from '../api/kelompokApi';
 import KartuKelompok from './KartuKelompok';
 import ModalKonfigurasiSpin from './ModalKonfigurasiSpin';
 import ModalSpinAnimasi from './ModalSpinAnimasi';
+import ModalKonfirmasi from '../../../components/ModalKonfirmasi';
+
+const KONFIGURASI_AKSI_KUNCI = {
+  kunci: {
+    judul: 'Kunci Hasil Kelompok',
+    pesan: 'Kunci hasil pembagian kelompok untuk mata kuliah ini?',
+    catatan:
+      'Setelah dikunci, hasil dapat dilihat oleh seluruh anggota kelas dan tidak dapat diacak ulang sampai kunci dibuka kembali.',
+    labelKonfirmasi: 'Ya, Kunci Hasil',
+    aksi: kunciKelompok,
+    pesanFallback: 'Gagal mengunci hasil kelompok.',
+  },
+  'buka-kunci': {
+    judul: 'Buka Kunci Hasil Kelompok',
+    pesan: 'Buka kunci hasil pembagian kelompok untuk mata kuliah ini?',
+    catatan:
+      'Setelah kunci dibuka, hasil kelompok dapat diacak ulang dan disembunyikan dari anggota sampai dikunci kembali.',
+    labelKonfirmasi: 'Ya, Buka Kunci',
+    aksi: bukaKunciKelompok,
+    pesanFallback: 'Gagal membuka kunci hasil kelompok.',
+  },
+};
 
 // FR-35, System_Design.md Bagian 7.1: PJ hanya mengelola mata kuliah miliknya; Ketua Kelas boleh semua
 function bolehKelolaMatkul(matkulId, roles, userId, daftarMataKuliah) {
@@ -24,6 +46,7 @@ function KelompokPage() {
   const [matkulDipilih, setMatkulDipilih] = useState('');
   const [modalKonfigurasiTerbuka, setModalKonfigurasiTerbuka] = useState(false);
   const [konfigurasiSpin, setKonfigurasiSpin] = useState(null);
+  const [konfirmasiAksi, setKonfirmasiAksi] = useState(null);
   const [errorKunci, setErrorKunci] = useState('');
   const [mengunci, setMengunci] = useState(false);
 
@@ -51,20 +74,20 @@ function KelompokPage() {
     muatUlang();
   }
 
-  async function handleKunci() {
-    // NFR-13, Architecture.md Bagian 9: konfirmasi sebelum tindakan permanen
-    const yakin = window.confirm(
-      'Kunci hasil kelompok untuk mata kuliah ini? Setelah dikunci, hasil tidak bisa diacak ulang.',
-    );
-    if (!yakin) return;
+  // NFR-13, Architecture.md Bagian 9: konfirmasi via modal sebelum tindakan kunci/buka kunci
+  async function handleKonfirmasiAksiKunci() {
+    const config = KONFIGURASI_AKSI_KUNCI[konfirmasiAksi];
+    if (!config) return;
 
     setErrorKunci('');
     setMengunci(true);
     try {
-      await kunciKelompok(matkulId);
+      await config.aksi(matkulId);
+      setKonfirmasiAksi(null);
       muatUlang();
     } catch (err) {
-      setErrorKunci(err.response?.data?.error?.message || 'Gagal mengunci hasil kelompok.');
+      setKonfirmasiAksi(null);
+      setErrorKunci(err.response?.data?.error?.message || config.pesanFallback);
     } finally {
       setMengunci(false);
     }
@@ -110,11 +133,21 @@ function KelompokPage() {
             {!terkunci && kelompok.length > 0 && (
               <button
                 type="button"
-                onClick={handleKunci}
+                onClick={() => setKonfirmasiAksi('kunci')}
                 disabled={mengunci}
                 className="flex min-h-[40px] items-center gap-1 rounded-md border border-accent-500 px-3 py-2 text-sm font-semibold text-accent-600 hover:bg-accent-50 disabled:opacity-50"
               >
                 <Lock size={16} /> {mengunci ? 'Mengunci...' : 'Kunci Hasil'}
+              </button>
+            )}
+            {terkunci && kelompok.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setKonfirmasiAksi('buka-kunci')}
+                disabled={mengunci}
+                className="flex min-h-[40px] items-center gap-1 rounded-md border border-primary-200 bg-primary-50 px-3 py-2 text-sm font-semibold text-primary-500 hover:bg-primary-100 disabled:opacity-50"
+              >
+                <Unlock size={16} /> {mengunci ? 'Membuka...' : 'Buka Kunci'}
               </button>
             )}
           </div>
@@ -162,6 +195,16 @@ function KelompokPage() {
             spinPromise={konfigurasiSpin?.spinPromise}
             onClose={() => setKonfigurasiSpin(null)}
             onBerhasilSpin={handleSetelahSpin}
+          />
+          <ModalKonfirmasi
+            open={Boolean(konfirmasiAksi)}
+            judul={KONFIGURASI_AKSI_KUNCI[konfirmasiAksi]?.judul}
+            pesan={KONFIGURASI_AKSI_KUNCI[konfirmasiAksi]?.pesan}
+            catatan={KONFIGURASI_AKSI_KUNCI[konfirmasiAksi]?.catatan}
+            labelKonfirmasi={KONFIGURASI_AKSI_KUNCI[konfirmasiAksi]?.labelKonfirmasi}
+            memproses={mengunci}
+            onBatal={() => setKonfirmasiAksi(null)}
+            onKonfirmasi={handleKonfirmasiAksiKunci}
           />
         </>
       )}

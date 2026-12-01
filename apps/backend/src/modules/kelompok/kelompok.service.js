@@ -122,11 +122,11 @@ async function spinKelompok(matkulId, jumlahKelompok, dikecualikan, user) {
   );
 }
 
-async function kunciKelompok(matkulId, user) {
+// System_Design.md Bagian 6.1, dibungkus transaksi supaya pemeriksaan
+// status dan penulisan status baru tidak bisa disisipi permintaan lain
+async function ubahStatusKunciKelompok(matkulId, user, targetKunci) {
   await pastikanBolehKelolaMataKuliah(user, matkulId);
 
-  // System_Design.md Bagian 6.1, dibungkus transaksi supaya pemeriksaan
-  // status dan penulisan status baru tidak bisa disisipi permintaan lain
   return prisma.$transaction(async (tx) => {
     const matkulRows =
       await tx.$queryRaw`SELECT id FROM mata_kuliah WHERE id = ${matkulId} FOR UPDATE`;
@@ -136,15 +136,33 @@ async function kunciKelompok(matkulId, user) {
 
     const kelompok = await tx.kelompok.findFirst({ where: { matkulId } });
 
-    if (!kelompok || kelompok.terkunci) {
-      throw new AppError('Hasil kelompok sudah dikunci atau belum dibuat', 409);
+    if (targetKunci) {
+      if (!kelompok || kelompok.terkunci) {
+        throw new AppError('Hasil kelompok sudah dikunci atau belum dibuat', 409);
+      }
+      return tx.kelompok.updateMany({
+        where: { matkulId },
+        data: { terkunci: true, dikunciAt: new Date(), dikunciOleh: user.id },
+      });
+    }
+
+    if (!kelompok || !kelompok.terkunci) {
+      throw new AppError('Hasil kelompok belum dikunci atau belum dibuat', 409);
     }
 
     return tx.kelompok.updateMany({
       where: { matkulId },
-      data: { terkunci: true, dikunciAt: new Date(), dikunciOleh: user.id },
+      data: { terkunci: false, dikunciAt: null, dikunciOleh: null },
     });
   });
 }
 
-module.exports = { daftarKelompok, spinKelompok, kunciKelompok };
+async function kunciKelompok(matkulId, user) {
+  return ubahStatusKunciKelompok(matkulId, user, true);
+}
+
+async function bukaKunciKelompok(matkulId, user) {
+  return ubahStatusKunciKelompok(matkulId, user, false);
+}
+
+module.exports = { daftarKelompok, spinKelompok, kunciKelompok, bukaKunciKelompok };

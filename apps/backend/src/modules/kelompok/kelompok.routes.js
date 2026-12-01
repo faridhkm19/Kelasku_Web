@@ -19,5 +19,11 @@ router.post(
   authorize('PJ', 'KETUA_KELAS'),
   kelompokController.kunci
 );
+router.post(
+  '/:matkulId/buka-kunci',
+  authenticate,
+  authorize('PJ', 'KETUA_KELAS'),
+  kelompokController.bukaKunci
+);
 
 module.exports = router;
