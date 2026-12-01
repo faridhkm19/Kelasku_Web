@@ -374,8 +374,9 @@ Permintaan POST /api/tugas dengan `deadline` yang sudah lewat waktu saat ini dit
 | GET | /api/kelompok?matkul= | Publik | |
 | POST | /api/kelompok/:matkulId/spin | PJ (mata kuliahnya), Ketua Kelas | `{ jumlahKelompok, dikecualikan: [mahasiswaId] }` |
 | POST | /api/kelompok/:matkulId/kunci | PJ (mata kuliahnya), Ketua Kelas | |
+| POST | /api/kelompok/:matkulId/buka-kunci | PJ (mata kuliahnya), Ketua Kelas | |
 
-Permintaan spin pada kelompok yang sudah terkunci ditolak dengan kode 409 dan pesan `"Hasil kelompok untuk mata kuliah ini sudah dikunci"`.
+Permintaan spin pada kelompok yang sudah terkunci ditolak dengan kode 409 dan pesan `"Hasil kelompok untuk mata kuliah ini sudah dikunci"`. Untuk mengacak ulang hasil yang sudah dikunci, PJ mata kuliah terkait atau Ketua Kelas dapat membuka kuncinya terlebih dahulu lewat `POST /api/kelompok/:matkulId/buka-kunci`.
 
 ### 4.6 Kas Kelas
 
@@ -399,10 +400,10 @@ Permintaan pencatatan pembayaran yang melanggar indeks unik parsial pada Bagian 
 ```
 BELUM_DIBUAT --(spin pertama)--> DRAFT --(spin ulang)--> DRAFT
 DRAFT --(kunci hasil)--> TERKUNCI
-TERKUNCI --(status akhir, tidak ada transisi keluar)
+TERKUNCI --(buka kunci oleh PJ matkul terkait / Ketua Kelas)--> DRAFT
 ```
 
-Status ini disimpulkan dari kolom `terkunci` dan ada tidaknya baris `kelompok` untuk mata kuliah tersebut, bukan kolom status tersendiri. Permintaan spin maupun kunci terhadap kelompok berstatus TERKUNCI selalu ditolak, diperiksa di dalam transaksi yang sama dengan penulisan, dijelaskan di Bagian 6.1.
+Status ini disimpulkan dari kolom `terkunci` dan ada tidaknya baris `kelompok` untuk mata kuliah tersebut, bukan kolom status tersendiri. Permintaan spin maupun kunci terhadap kelompok berstatus TERKUNCI selalu ditolak sampai kuncinya dibuka kembali via endpoint buka kunci, diperiksa di dalam transaksi yang sama dengan penulisan, dijelaskan di Bagian 6.1.
 
 ### 5.2 Status Pembayaran Iuran per Mahasiswa per Bulan
 
@@ -572,7 +573,7 @@ Rilis 1.0 hanya memakai penguncian akun setelah lima kali gagal masuk berturut t
 | Mata kuliah dengan tugas, materi, atau kelompok tidak bisa dihapus | Basis data (FK RESTRICT) | FR-21 |
 | Larangan hapus dosen yang masih mengampu mata kuliah | Tidak berlaku lagi, karena dosen sudah menjadi kolom teks, bukan entitas relasional, sejak keputusan di Architecture.md | Perubahan dari SRS awal |
 | Tugas tidak boleh disimpan dengan deadline yang sudah lewat | Lapisan aplikasi (service), tidak bisa diwakilkan ke CHECK karena melibatkan waktu saat ini | FR-24 |
-| Kelompok yang sudah terkunci tidak menerima perubahan apa pun | Lapisan aplikasi di dalam transaksi database (Bagian 6.1) | FR-34 |
+| Kelompok yang sudah terkunci tidak menerima perubahan apa pun sampai dibuka kuncinya oleh PJ matkul terkait atau Ketua Kelas | Lapisan aplikasi di dalam transaksi database (Bagian 6.1) | FR-34 |
 | Satu mahasiswa hanya satu kelompok per mata kuliah | Basis data (UNIQUE pada anggota_kelompok) | FR-32 |
 | Tidak ada pembayaran ganda yang aktif per mahasiswa per bulan | Basis data (indeks unik parsial, Bagian 2.9) | FR-38 |
 | Transaksi kas tidak bisa dihapus | Lapisan aplikasi, tidak ada endpoint DELETE yang disediakan | FR-41 |

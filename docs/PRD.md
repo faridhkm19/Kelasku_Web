@@ -157,7 +157,7 @@ Bendahara bertanggung jawab atas pencatatan iuran bulanan, saldo kas, dan transa
 | FR-1 | Anggota dapat mengakses seluruh informasi KelasKu tanpa proses masuk, dengan hak akses baca saja. |
 | FR-2 | Ketua Kelas, Penanggung Jawab Mata Kuliah, dan Bendahara masuk ke sistem menggunakan NPM sebanyak 8 digit sebagai nama pengguna dan kata sandi pribadi. |
 | FR-3 | Sistem memvalidasi format NPM sebagai 8 digit angka sebelum memproses permintaan masuk. |
-| FR-4 | Sistem memblokir sementara proses masuk pada sebuah akun selama 15 menit setelah lima kali percobaan berturut turut gagal. |
+| FR-4 | Sistem memblokir sementara proses masuk pada sebuah akun selama 5 menit setelah lima kali percobaan berturut-turut gagal, dan menambah 5 menit untuk setiap kegagalan berikutnya setelah masa blokir berakhir (maksimal 60 menit) hingga berhasil masuk atau direset oleh Ketua Kelas. |
 | FR-5 | Sesi masuk pengurus berlaku selama 24 jam melalui token JWT yang memuat identitas dan peran pengguna, dan pengurus harus masuk kembali setelah sesi berakhir. |
 | FR-6 | Ketua Kelas dapat membuat akun untuk pengurus baru dan menetapkan satu atau lebih peran kepadanya, yaitu Ketua Kelas, Penanggung Jawab Mata Kuliah, atau Bendahara. Satu akun diizinkan memegang lebih dari satu peran sekaligus apabila pengurus tersebut merangkap jabatan, misalnya Bendahara yang juga menjabat PJ Mata Kuliah. |
 | FR-7 | Pengurus wajib mengganti kata sandi awal pada saat pertama kali masuk, dengan kata sandi baru minimal 8 karakter. |
@@ -207,7 +207,7 @@ Bendahara bertanggung jawab atas pencatatan iuran bulanan, saldo kas, dan transa
 | FR-31 | Pengacakan anggota kelompok dijalankan di sisi server menggunakan algoritma Fisher Yates, dan peramban hanya mengirimkan mata kuliah, jumlah kelompok, dan daftar mahasiswa yang dikecualikan. |
 | FR-32 | Hasil pengacakan dibagikan secara bergiliran sehingga selisih jumlah anggota antar kelompok paling banyak satu orang. |
 | FR-33 | Selama hasil belum dikunci, Penanggung Jawab Mata Kuliah dapat mengulang proses pengacakan, dan sistem mencatat jumlah pengulangan yang dilakukan. |
-| FR-34 | Setelah Penanggung Jawab Mata Kuliah mengunci hasil pembagian, sistem menolak perubahan apa pun terhadap hasil kelompok untuk mata kuliah tersebut. |
+| FR-34 | Setelah Penanggung Jawab Mata Kuliah mengunci hasil pembagian, sistem menolak perubahan apa pun terhadap hasil kelompok untuk mata kuliah tersebut hingga kunci dibuka kembali melalui tombol Buka Kunci oleh Penanggung Jawab Mata Kuliah terkait atau Ketua Kelas. |
 | FR-35 | Seluruh pengguna dapat melihat daftar kelompok yang sudah dikunci beserta anggotanya, sementara hasil yang belum dikunci hanya dapat dilihat oleh Penanggung Jawab Mata Kuliah terkait dan Ketua Kelas. |
 
 ### Modul: Kas Kelas

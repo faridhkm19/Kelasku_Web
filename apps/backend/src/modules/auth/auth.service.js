@@ -4,7 +4,28 @@ const prisma = require('../../lib/prisma');
 const AppError = require('../../lib/AppError');
 
 const BATAS_GAGAL_LOGIN = 5;
-const DURASI_KUNCI_MS = 15 * 60 * 1000;
+const DURASI_KUNCI_AWAL_MENIT = 5;
+const TAMBAHAN_KUNCI_MENIT = 5;
+const MAKS_DURASI_KUNCI_MENIT = 60;
+const SATU_MENIT_MS = 60 * 1000;
+const BATAS_HITUNGAN_GAGAL = 1000;
+
+// FR-4: blokir 5 menit setelah 5x gagal, lalu +5 menit setiap gagal berikutnya (maks 60 menit)
+function hitungDurasiKunciMs(jumlahGagal) {
+  if (jumlahGagal < BATAS_GAGAL_LOGIN) return 0;
+  const langkah = jumlahGagal - BATAS_GAGAL_LOGIN;
+  const menit = Math.min(
+    DURASI_KUNCI_AWAL_MENIT + langkah * TAMBAHAN_KUNCI_MENIT,
+    MAKS_DURASI_KUNCI_MENIT
+  );
+  return menit * SATU_MENIT_MS;
+}
+
+function formatSisaWaktuKunci(terkunciSampai, sekarang) {
+  const sisaMs = terkunciSampai.getTime() - sekarang.getTime();
+  const sisaMenit = Math.max(1, Math.ceil(sisaMs / SATU_MENIT_MS));
+  return `${sisaMenit} menit`;
+}
 
 async function login(npm, password) {
   const user = await prisma.user.findUnique({
@@ -18,25 +39,25 @@ async function login(npm, password) {
   }
 
   const sekarang = new Date();
-  let gagalLogin = user.gagalLogin;
 
+  // Opsi A: saat masih terkunci, tolak 423 dengan sisa waktu tanpa menambah durasi blokir
   if (user.terkunciSampai && user.terkunciSampai > sekarang) {
+    const sisa = formatSisaWaktuKunci(user.terkunciSampai, sekarang);
     throw new AppError(
-      'Akun sedang terkunci sementara akibat percobaan masuk gagal berulang, coba lagi beberapa saat lagi',
+      `Akun sedang terkunci sementara akibat percobaan masuk gagal berulang. Coba lagi dalam ${sisa}.`,
       423
     );
-  }
-  if (user.terkunciSampai && user.terkunciSampai <= sekarang) {
-    gagalLogin = 0;
   }
 
   const cocok = await bcrypt.compare(password, user.passwordHash);
 
   if (!cocok) {
-    const gagalBaru = gagalLogin + 1;
+    // Hitungan gagal dipertahankan setelah masa kunci berakhir dan baru direset saat login berhasil
+    const gagalBaru = Math.min(user.gagalLogin + 1, BATAS_HITUNGAN_GAGAL);
+    const durasiKunciMs = hitungDurasiKunciMs(gagalBaru);
     const dataUpdate = { gagalLogin: gagalBaru };
-    if (gagalBaru >= BATAS_GAGAL_LOGIN) {
-      dataUpdate.terkunciSampai = new Date(sekarang.getTime() + DURASI_KUNCI_MS);
+    if (durasiKunciMs > 0) {
+      dataUpdate.terkunciSampai = new Date(sekarang.getTime() + durasiKunciMs);
     }
     await prisma.user.update({ where: { id: user.id }, data: dataUpdate });
     throw new AppError('NPM atau password salah', 401);
@@ -113,4 +134,10 @@ async function daftarUsers() {
   }));
 }
 
-module.exports = { login, gantiPasswordSendiri, resetPasswordOlehKetuaKelas, daftarUsers };
+module.exports = {
+  login,
+  gantiPasswordSendiri,
+  resetPasswordOlehKetuaKelas,
+  daftarUsers,
+  hitungDurasiKunciMs,
+};
