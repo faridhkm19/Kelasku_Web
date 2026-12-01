@@ -41,6 +41,8 @@ npm install
 npx prisma migrate dev     # menjalankan migrasi skema di lingkungan lokal
 npx prisma studio          # membuka antarmuka untuk melihat isi basis data
 npx prisma db seed       # mengisi data contoh dan akun Ketua Kelas pengembangan
+node prisma/seedProduksi.js --dry-run    # pratinjau go-live, tanpa mengubah data
+node prisma/seedProduksi.js --konfirmasi # go-live sungguhan, HANYA sekali, lihat Panduan_Fase8
 npm run dev                # menjalankan server lewat nodemon
 npm test                   # menjalankan unit test Vitest yang cakupannya terbatas
 
