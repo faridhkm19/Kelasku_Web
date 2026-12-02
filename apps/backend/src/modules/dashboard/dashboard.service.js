@@ -52,7 +52,7 @@ async function ambilDashboard() {
   const jadwalHariIniMentah = hariIni
     ? await prisma.mataKuliah.findMany({
         where: { hari: hariIni },
-        select: { id: true, nama: true, jamMulai: true, jamSelesai: true, ruang: true },
+        select: { id: true, nama: true, jamMulai: true, jamSelesai: true, ruang: true, moda: true, pjId: true },
         orderBy: { jamMulai: 'asc' },
       })
     : [];

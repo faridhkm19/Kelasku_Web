@@ -112,6 +112,7 @@ Bagian ini adalah sumber kebenaran tunggal untuk `schema.prisma`, menggantikan d
 | jam_mulai | TIME | |
 | jam_selesai | TIME | CHECK lebih besar dari jam_mulai |
 | ruang | VARCHAR(20) | |
+| moda | ENUM moda_perkuliahan | Bawaan LURING, nilai LURING atau DARING |
 
 ### 2.2 mahasiswa
 
@@ -532,7 +533,7 @@ Fungsi ini dipanggil setiap kali endpoint `/api/kas/:bulan` diminta, tanpa menyi
 
 Satu pengecualian pada baris pertama tabel di atas, `GET /api/users` dibatasi khusus Ketua Kelas, tidak mengikuti pola umum "lihat data selalu boleh", karena endpoint ini mengembalikan identitas akun pengurus dan peran mereka, bukan data referensi netral.
 
-Pemeriksaan ini dilakukan middleware `authorize`, dan untuk modul tugas, materi, dan kelompok, pemeriksaan tambahan memastikan PJ hanya mengelola mata kuliah dengan `pjId` yang cocok dengan id penggunanya sendiri, bukan sekadar memeriksa peran secara umum.
+Pemeriksaan ini dilakukan middleware `authorize`, dan untuk modul tugas, materi, dan kelompok, pemeriksaan tambahan memastikan PJ hanya mengelola mata kuliah dengan `pjId` yang cocok dengan id penggunanya sendiri, bukan sekadar memeriksa peran secara umum. Pengecualian sempit, PJ Mata Kuliah diizinkan mengubah KHUSUS field moda (Luring/Daring) pada mata kuliah yang menjadi tanggung jawabnya sendiri, lewat endpoint terpisah PUT /api/mata-kuliah/:id/moda, field lain pada mata kuliah tetap tertutup bagi PJ.
 
 ### 7.2 Validasi Tautan Eksternal
 
@@ -582,6 +583,7 @@ Rilis 1.0 hanya memakai penguncian akun setelah lima kali gagal masuk berturut t
 | Satu akun dapat memegang lebih dari satu peran, tetapi tidak boleh mencatat peran yang sama dua kali | Basis data (primary key gabungan pada user_roles, Bagian 2.13) | FR-6 |
 | Data pribadi kontak mahasiswa (`email` dan `no_hp`) tidak disimpan | Kolom dihapus dari skema basis data, API, dan UI | System_Design.md Bagian 7.4 |
 | Perubahan anggota kelompok setelah hasil dikunci ditangani manual oleh Ketua Kelas di luar antarmuka aplikasi pada rilis 1.0, bukan lewat endpoint khusus | Proses operasional tim, bukan ditegakkan sistem | Diwarisi dari tahap analisis awal |
+| Moda perkuliahan (Luring/Daring) hanya bisa diubah Ketua Kelas atau PJ pemilik mata kuliah tersebut | Lapisan aplikasi (pastikanBolehKelolaMataKuliah) | Keputusan tambahan pasca Go Live |
 
 ---
 

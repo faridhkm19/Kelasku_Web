@@ -37,4 +37,8 @@ const updateMataKuliahSchema = z
     { message: 'Jam selesai harus lebih besar dari jam mulai', path: ['jamSelesai'] }
   );
 
-module.exports = { tambahMataKuliahSchema, updateMataKuliahSchema };
+const ubahModaSchema = z.object({
+  moda: z.enum(['LURING', 'DARING']),
+});
+
+module.exports = { tambahMataKuliahSchema, updateMataKuliahSchema, ubahModaSchema };
