@@ -7,12 +7,23 @@ function dateKeJamString(tanggal) {
 
 const HARI_MAP = { 1: 'SENIN', 2: 'SELASA', 3: 'RABU', 4: 'KAMIS', 5: 'JUMAT', 6: 'SABTU' };
 
+const OFFSET_WIB_MS = 7 * 60 * 60 * 1000;
+
+// WIB tidak memakai perubahan waktu musiman, jadi offset +7 jam ini
+// tetap sepanjang tahun. Fungsi ini TIDAK mengubah data yang tersimpan,
+// hanya dipakai sesaat untuk membaca tanggal/hari yang berlaku di WIB
+// pada saat permintaan diterima, karena server berjalan di zona UTC.
+function keWaktuWib(waktuUtc) {
+  return new Date(waktuUtc.getTime() + OFFSET_WIB_MS);
+}
+
 async function ambilDashboard() {
   const sekarang = new Date();
+  const sekarangWib = keWaktuWib(sekarang);
 
-  const awalBulan = new Date(Date.UTC(sekarang.getUTCFullYear(), sekarang.getUTCMonth(), 1));
+  const awalBulan = new Date(Date.UTC(sekarangWib.getUTCFullYear(), sekarangWib.getUTCMonth(), 1));
   const akhirBulan = new Date(
-    Date.UTC(sekarang.getUTCFullYear(), sekarang.getUTCMonth() + 1, 0, 23, 59, 59)
+    Date.UTC(sekarangWib.getUTCFullYear(), sekarangWib.getUTCMonth() + 1, 0, 23, 59, 59)
   );
 
   const [tugasBulanIni, materiBulanIni] = await Promise.all([
@@ -31,7 +42,7 @@ async function ambilDashboard() {
     ...materiBulanIni.map((m) => ({ tanggal: m.tanggal, tipe: 'MATERI', judul: m.judul, matkulId: m.matkulId })),
   ];
 
-  const hariIni = HARI_MAP[sekarang.getUTCDay()] ?? null;
+  const hariIni = HARI_MAP[sekarangWib.getUTCDay()] ?? null;
   const jadwalHariIniMentah = hariIni
     ? await prisma.mataKuliah.findMany({
         where: { hari: hariIni },
