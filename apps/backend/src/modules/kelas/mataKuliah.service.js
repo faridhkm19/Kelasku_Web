@@ -1,5 +1,6 @@
 const prisma = require('../../lib/prisma');
 const AppError = require('../../lib/AppError');
+const { pastikanBolehKelolaMataKuliah } = require('../../lib/otorisasiMataKuliah');
 
 function jamStringKeDate(jam) {
   return new Date(`1970-01-01T${jam}:00Z`);
@@ -99,4 +100,17 @@ async function hapusMataKuliah(id) {
   }
 }
 
-module.exports = { daftarMataKuliah, tambahMataKuliah, updateMataKuliah, hapusMataKuliah };
+// Perluasan akses sempit: Ketua Kelas atau PJ pemilik mata kuliah hanya boleh mengubah field moda
+async function ubahModaMataKuliah(id, moda, user) {
+  await pastikanBolehKelolaMataKuliah(user, id);
+  try {
+    return await prisma.mataKuliah.update({ where: { id }, data: { moda } });
+  } catch (err) {
+    if (err.code === 'P2025') {
+      throw new AppError('Mata kuliah tidak ditemukan', 404);
+    }
+    throw err;
+  }
+}
+
+module.exports = { daftarMataKuliah, tambahMataKuliah, updateMataKuliah, hapusMataKuliah, ubahModaMataKuliah };

@@ -45,21 +45,27 @@ enum JenisKasTransaksi {
   SALDO_AWAL
 }
 
+enum ModaPerkuliahan {
+  LURING
+  DARING
+}
+
 // ---------------------------------------------------------------------------
 // MODEL
 // ---------------------------------------------------------------------------
 
 model MataKuliah {
-  id         Int        @id @default(autoincrement())
-  kode       String     @unique @db.VarChar(10)
-  nama       String     @db.VarChar(100)
-  sks        Int        @db.SmallInt
-  dosen      String     @db.VarChar(100)
-  pjId       Int?       @map("pj_id")
+  id         Int             @id @default(autoincrement())
+  kode       String          @unique @db.VarChar(10)
+  nama       String          @db.VarChar(100)
+  sks        Int             @db.SmallInt
+  dosen      String          @db.VarChar(100)
+  pjId       Int?            @map("pj_id")
   hari       HariKuliah
-  jamMulai   DateTime   @map("jam_mulai") @db.Time()
-  jamSelesai DateTime   @map("jam_selesai") @db.Time()
-  ruang      String     @db.VarChar(20)
+  jamMulai   DateTime        @map("jam_mulai") @db.Time()
+  jamSelesai DateTime        @map("jam_selesai") @db.Time()
+  ruang      String          @db.VarChar(20)
+  moda       ModaPerkuliahan @default(LURING)
 
   pj       User?             @relation("MataKuliahPJ", fields: [pjId], references: [id])
   tugas    Tugas[]

@@ -418,4 +418,10 @@ Beberapa area berikut sengaja belum dibangun pada rilis 1.0, mengikuti batasan y
 
 ---
 
+## Changelog
+
+- 2026-12-02, menambah kolom moda (Luring/Daring) pada mata_kuliah dan endpoint PUT /api/mata-kuliah/:id/moda, PJ Mata Kuliah diberi akses terbatas mengubah field ini untuk mata kuliah miliknya sendiri.
+
+---
+
 *Dokumen ini akan terus diperbarui seiring keputusan teknis baru yang muncul selama pengembangan. Perubahan arsitektur yang signifikan dari yang tertulis di sini sebaiknya dicatat juga di bagian changelog dokumen ini.*
