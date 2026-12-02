@@ -20,13 +20,13 @@ function KartuJadwalHariIni({ jadwalHariIni }) {
           {jadwal.map((item) => (
             <li
               key={item.id}
-              className="flex items-center justify-between gap-2 rounded-md bg-neutral-50 px-3 py-2.5 text-sm"
+              className="flex items-center justify-between gap-2 rounded-md bg-primary-50 px-3 py-2.5 text-sm"
             >
               <div>
                 <p className="font-medium text-neutral-900">{item.nama}</p>
-                <p className="text-xs text-neutral-500">{item.ruang}</p>
+                <p className="text-xs text-primary-500">{item.ruang}</p>
               </div>
-              <span className="shrink-0 text-xs font-medium text-neutral-500">
+              <span className="shrink-0 text-xs font-medium text-primary-500">
                 {item.jamMulai} - {item.jamSelesai}
               </span>
             </li>

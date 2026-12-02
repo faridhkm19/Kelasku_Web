@@ -12,6 +12,10 @@
   font-size: 0.875rem;
 }
 
+.fc-classic-n5m td {
+  overflow: hidden;
+}
+
 .fc-classic-Mjo {
   display: none;
 }
@@ -28,6 +32,10 @@
 
 .fc-event-tugas,
 .fc-event-materi {
+  box-sizing: border-box;
+  display: block;
+  max-width: calc(100% - 8px);
+  overflow: hidden;
   border-radius: 8px;
   border-style: solid;
   border-width: 1px;

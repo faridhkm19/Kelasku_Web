@@ -9,6 +9,7 @@ import '@fullcalendar/react/themes/classic/theme.css';
 import '@fullcalendar/react/themes/classic/palette.css';
 import { Calendar, ChevronLeft, ChevronRight, ClipboardList, Eye } from 'lucide-react';
 import { formatTanggalLengkap, keTanggalWib } from '../../../utils/format';
+import { renderEventKalender } from '../../../utils/kalenderEvent';
 import '../../../styles/fullcalendar-theme.css';
 
 // eslint-disable-next-line react/prop-types
@@ -23,15 +24,19 @@ function KalenderTugasMateri({ kalender }) {
     daftarKalender.map((item) => keTanggalWib(item.tanggal)),
   );
 
-  const events = daftarKalender.map((item, i) => ({
-    id: `${item.tipe}-${item.matkulId}-${i}`,
-    title: item.judul,
-    date: item.tanggal,
-    className: item.tipe === 'TUGAS' ? 'fc-event-tugas' : 'fc-event-materi',
-    extendedProps: {
-      tanggalKunci: keTanggalWib(item.tanggal),
-    },
-  }));
+  const events = daftarKalender.map((item, i) => {
+    const tanggalWib = keTanggalWib(item.tanggal);
+    return {
+      id: `${item.tipe}-${item.matkulId}-${i}`,
+      title: item.judul,
+      date: tanggalWib,
+      allDay: true,
+      className: item.tipe === 'TUGAS' ? 'fc-event-tugas' : 'fc-event-materi',
+      extendedProps: {
+        tanggalKunci: tanggalWib,
+      },
+    };
+  });
 
   const itemTanggalTerpilih = tanggalDipilih
     ? daftarKalender.filter((item) => keTanggalWib(item.tanggal) === tanggalDipilih)
@@ -98,6 +103,7 @@ function KalenderTugasMateri({ kalender }) {
         height="auto"
         eventDisplay="block"
         displayEventTime={false}
+        eventContent={renderEventKalender}
         events={events}
         datesSet={perbaruiLabel}
         dateClick={(info) => pilihTanggal(info.dateStr)}
@@ -121,6 +127,11 @@ function KalenderTugasMateri({ kalender }) {
           <ul className="space-y-2.5">
             {itemTanggalTerpilih.map((item, idx) => {
               const adalahTugas = item.tipe === 'TUGAS';
+              const labelBadge = adalahTugas
+                ? item.kategori === 'UJIAN'
+                  ? 'Ujian'
+                  : 'Tugas'
+                : 'Materi';
               return (
                 <li
                   key={`${item.tipe}-${item.matkulId}-${idx}`}
@@ -134,7 +145,7 @@ function KalenderTugasMateri({ kalender }) {
                           : 'bg-primary-100 text-primary-700'
                       }`}
                     >
-                      {adalahTugas ? 'Tugas' : 'Materi'}
+                      {labelBadge}
                     </span>
                     <p className="truncate text-sm font-semibold text-neutral-900">
                       {item.judul}
@@ -150,7 +161,7 @@ function KalenderTugasMateri({ kalender }) {
                     }`}
                   >
                     {adalahTugas ? <ClipboardList size={14} /> : <Eye size={14} />}
-                    <span>{adalahTugas ? 'Detail Tugas' : 'Lihat Materi'}</span>
+                    <span>{adalahTugas ? `Detail ${labelBadge}` : 'Lihat Materi'}</span>
                   </Link>
                 </li>
               );

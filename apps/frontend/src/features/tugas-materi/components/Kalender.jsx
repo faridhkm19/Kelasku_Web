@@ -8,6 +8,7 @@ import '@fullcalendar/react/themes/classic/theme.css';
 import '@fullcalendar/react/themes/classic/palette.css';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { keTanggalWib } from '../../../utils/format';
+import { renderEventKalender } from '../../../utils/kalenderEvent';
 import '../../../styles/fullcalendar-theme.css';
 
 // eslint-disable-next-line react/prop-types
@@ -21,24 +22,32 @@ function Kalender({ tugas, materi, tanggalDipilih, onPilihTanggal }) {
   ]);
 
   const events = [
-    ...(tugas ?? []).map((t) => ({
-      id: `tugas-${t.id}`,
-      title: t.judul,
-      date: t.deadline,
-      className: 'fc-event-tugas',
-      extendedProps: {
-        tanggalKunci: keTanggalWib(t.deadline),
-      },
-    })),
-    ...(materi ?? []).map((m) => ({
-      id: `materi-${m.id}`,
-      title: m.judul,
-      date: m.tanggal,
-      className: 'fc-event-materi',
-      extendedProps: {
-        tanggalKunci: keTanggalWib(m.tanggal),
-      },
-    })),
+    ...(tugas ?? []).map((t) => {
+      const tanggalWib = keTanggalWib(t.deadline);
+      return {
+        id: `tugas-${t.id}`,
+        title: t.judul,
+        date: tanggalWib,
+        allDay: true,
+        className: 'fc-event-tugas',
+        extendedProps: {
+          tanggalKunci: tanggalWib,
+        },
+      };
+    }),
+    ...(materi ?? []).map((m) => {
+      const tanggalWib = keTanggalWib(m.tanggal);
+      return {
+        id: `materi-${m.id}`,
+        title: m.judul,
+        date: tanggalWib,
+        allDay: true,
+        className: 'fc-event-materi',
+        extendedProps: {
+          tanggalKunci: tanggalWib,
+        },
+      };
+    }),
   ];
 
   function tanganiKlikTanggal(kunci) {
@@ -103,6 +112,7 @@ function Kalender({ tugas, materi, tanggalDipilih, onPilihTanggal }) {
         height="auto"
         eventDisplay="block"
         displayEventTime={false}
+        eventContent={renderEventKalender}
         events={events}
         datesSet={perbaruiLabel}
         dateClick={(info) => tanganiKlikTanggal(info.dateStr)}

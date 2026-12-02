@@ -29,7 +29,7 @@ async function ambilDashboard() {
   const [tugasBulanIni, materiBulanIni] = await Promise.all([
     prisma.tugas.findMany({
       where: { deadline: { gte: awalBulan, lte: akhirBulan } },
-      select: { id: true, judul: true, deadline: true, matkulId: true },
+      select: { id: true, judul: true, deadline: true, matkulId: true, kategori: true },
     }),
     prisma.materi.findMany({
       where: { tanggal: { gte: awalBulan, lte: akhirBulan } },
@@ -38,7 +38,13 @@ async function ambilDashboard() {
   ]);
 
   const kalender = [
-    ...tugasBulanIni.map((t) => ({ tanggal: t.deadline, tipe: 'TUGAS', judul: t.judul, matkulId: t.matkulId })),
+    ...tugasBulanIni.map((t) => ({
+      tanggal: t.deadline,
+      tipe: 'TUGAS',
+      kategori: t.kategori,
+      judul: t.judul,
+      matkulId: t.matkulId,
+    })),
     ...materiBulanIni.map((m) => ({ tanggal: m.tanggal, tipe: 'MATERI', judul: m.judul, matkulId: m.matkulId })),
   ];
 
