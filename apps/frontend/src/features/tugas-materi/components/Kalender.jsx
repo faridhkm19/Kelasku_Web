@@ -110,6 +110,7 @@ function Kalender({ tugas, materi, tanggalDipilih, onPilihTanggal }) {
         initialView="dayGridMonth"
         headerToolbar={false}
         height="auto"
+        tableHeaderSticky={false}
         eventDisplay="block"
         displayEventTime={false}
         eventContent={renderEventKalender}
