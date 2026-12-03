@@ -101,6 +101,7 @@ function KalenderTugasMateri({ kalender }) {
         initialView="dayGridMonth"
         headerToolbar={false}
         height="auto"
+        tableHeaderSticky={false}
         eventDisplay="block"
         displayEventTime={false}
         eventContent={renderEventKalender}
