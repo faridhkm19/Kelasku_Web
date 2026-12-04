@@ -152,10 +152,12 @@ Ikon pada rancangan bergaya garis tipis (outline), sederhana, dan konsisten kete
 | `ChevronLeft`, `ChevronRight` | Navigasi bulan, navigasi halaman tabel |
 | `Link` | Penanda tautan lampiran atau bukti transaksi |
 | `Sparkles` | Penanda tugas baru pada panel notifikasi |
+| `BellPlus` | Tombol aktivasi notifikasi push pada header |
+| `BellRing` | Penanda notifikasi push sudah aktif pada header |
 
 Ukuran ikon baku adalah 16px untuk ikon di dalam teks atau tombol kecil, dan 20px untuk ikon berdiri sendiri seperti pada header kartu dan sidebar.
 
-Catatan pengisian teknis kecil: ikon `Sparkles` ditambahkan sebagai padanan untuk penanda tugas baru pada panel notifikasi karena belum tersedia di daftar awal, bukan sebagai perubahan keputusan desain.
+Catatan pengisian teknis kecil: ikon `Sparkles` ditambahkan sebagai padanan untuk penanda tugas baru pada panel notifikasi, serta ikon `BellPlus` dan `BellRing` ditambahkan untuk status aktivasi notifikasi push pada header karena ketiganya belum tersedia di daftar awal, bukan sebagai perubahan keputusan desain.
 
 ---
 

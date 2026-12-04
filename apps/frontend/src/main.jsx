@@ -16,3 +16,12 @@ createRoot(document.getElementById('root')).render(
     </BrowserRouter>
   </StrictMode>,
 );
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js').catch(() => {
+      // Pendaftaran gagal (mis. browser lama), abaikan secara senyap,
+      // tombol Aktifkan Notifikasi akan tetap memeriksa dukungan sendiri.
+    });
+  });
+}

@@ -4,6 +4,7 @@ import { Menu, HelpCircle, Bell } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { saringNotifikasi } from '../utils/notifikasi';
 import ModalFaq from '../components/ModalFaq';
+import TombolNotifikasiPush from '../features/dashboard/components/TombolNotifikasiPush';
 
 const JUDUL_HALAMAN = {
   '/': 'Halaman Utama',
@@ -69,6 +70,7 @@ function Header({ onToggleSidebar, notifikasi, onBukaNotifikasi }) {
             </span>
           )}
         </button>
+        <TombolNotifikasiPush />
 
         <div className="relative">
           <button
