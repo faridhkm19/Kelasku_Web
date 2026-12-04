@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/notifikasi-push/kirim-pengingat-deadline",
+      "schedule": "0 1 * * *"
+    }
+  ]
+}

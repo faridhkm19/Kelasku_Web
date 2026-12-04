@@ -413,8 +413,6 @@ Beberapa area berikut sengaja belum dibangun pada rilis 1.0, mengikuti batasan y
 
 **Pemindahan Status Tugas Selesai ke Server.** Status Tandai Selesai saat ini tersimpan lokal di peramban, sehingga tidak konsisten antar perangkat. Jika kebutuhan rekap status pengerjaan tugas per anggota muncul di kemudian hari, diperlukan tabel `status_tugas` di server beserta mekanisme identifikasi anggota tanpa mewajibkan mereka membuat akun penuh, misalnya lewat token perangkat yang tersimpan sekali di awal pemakaian.
 
-**Notifikasi di Luar Aplikasi.** Pengingat deadline dan tagihan saat ini hanya tampil di dalam aplikasi. Vercel paket Hobby sebenarnya mendukung Cron Jobs bawaan yang memanggil satu rute Express pada jadwal tertentu, tetapi dibatasi hanya boleh berjalan maksimal sekali sehari dengan ketepatan waktu yang tidak presisi, lebih cocok untuk ringkasan harian daripada pengingat waktu nyata. Pengiriman otomatis lewat WhatsApp atau surel dengan jadwal yang lebih sering atau lebih tepat waktu tetap memerlukan layanan pihak ketiga berbayar atau peningkatan ke paket Vercel berbayar, sehingga belum termasuk cakupan rilis 1.0.
-
 **Ekspor Laporan ke PDF atau Excel.** Struktur data kas dan kelompok sudah cukup lengkap untuk mendukung fitur ekspor di fase berikutnya, tinggal menambahkan modul pembuatan berkas pada backend tanpa mengubah skema data yang sudah ada.
 
 **Dukungan Multi Kelas.** Skema basis data saat ini mengasumsikan satu kelas tunggal. Jika KelasKu dipakai lebih dari satu kelas, diperlukan kolom `kelas_id` pada tabel tabel utama beserta penyesuaian middleware otorisasi agar setiap pengurus hanya dapat mengakses data kelasnya sendiri.
@@ -426,6 +424,7 @@ Beberapa area berikut sengaja belum dibangun pada rilis 1.0, mengikuti batasan y
 ## Changelog
 
 - 2026-12-02, menambah kolom moda (Luring/Daring) pada mata_kuliah dan endpoint PUT /api/mata-kuliah/:id/moda, PJ Mata Kuliah diberi akses terbatas mengubah field ini untuk mata kuliah miliknya sendiri.
+- 2026-12-04, **Notifikasi di Luar Aplikasi (SUDAH DIBANGUN lewat Panduan_Tambahan_Notifikasi_Push.md):** pengingat deadline tugas H-3 kini dikirim melalui Web Push API native dan Vercel Cron Job harian (`0 1 * * *` UTC / 08:00 WIB) ke `POST /api/notifikasi-push/kirim-pengingat-deadline`. Catatan keterbatasan tetap berlaku sebagai alasan pengingat dikirim sekali sehari bukan real-time: Vercel paket Hobby membatasi Cron Jobs berjalan maksimal sekali sehari dengan ketepatan waktu yang tidak presisi (lebih cocok untuk ringkasan harian daripada pengingat waktu nyata), sedangkan pengiriman otomatis lewat WhatsApp atau surel dengan jadwal lebih sering atau lebih tepat waktu tetap memerlukan layanan pihak ketiga berbayar atau peningkatan ke paket Vercel berbayar.
 
 ---
 

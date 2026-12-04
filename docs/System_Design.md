@@ -410,6 +410,7 @@ Permintaan pencatatan pembayaran yang melanggar indeks unik parsial pada Bagian 
 |---|---|---|---|
 | POST | /api/notifikasi-push/subscribe | Publik | `{ endpoint, keys: { p256dh, auth } }` |
 | DELETE | /api/notifikasi-push/subscribe | Publik | `{ endpoint }` |
+| POST | /api/notifikasi-push/kirim-pengingat-deadline | Internal (header `Authorization: Bearer <CRON_SECRET>`, dipanggil Vercel Cron, bukan pengguna) | Tanpa body |
 
 ---
 

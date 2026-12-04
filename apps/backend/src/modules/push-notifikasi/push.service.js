@@ -49,4 +49,30 @@ async function kirimKeSemuaSubscription(payload) {
   }
 }
 
-module.exports = { simpanSubscription, hapusSubscription, kirimKeSemuaSubscription };
+async function kirimPengingatDeadline() {
+  const sekarang = new Date();
+  const batasNotifikasi = new Date(sekarang.getTime() + 3 * 24 * 60 * 60 * 1000);
+
+  const tugasMendekatiDeadline = await prisma.tugas.findMany({
+    where: { deadline: { gte: sekarang, lte: batasNotifikasi } },
+  });
+
+  if (tugasMendekatiDeadline.length === 0) {
+    return { terkirim: false, jumlah: 0 };
+  }
+
+  await kirimKeSemuaSubscription({
+    title: 'Pengingat Deadline',
+    body: `Anda memiliki ${tugasMendekatiDeadline.length} tugas dengan deadline dalam 3 hari ke depan`,
+    url: '/',
+  });
+
+  return { terkirim: true, jumlah: tugasMendekatiDeadline.length };
+}
+
+module.exports = {
+  simpanSubscription,
+  hapusSubscription,
+  kirimKeSemuaSubscription,
+  kirimPengingatDeadline,
+};
