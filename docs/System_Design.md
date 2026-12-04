@@ -603,6 +603,7 @@ Rilis 1.0 hanya memakai penguncian akun setelah lima kali gagal masuk berturut t
 | Data pribadi kontak mahasiswa (`email` dan `no_hp`) tidak disimpan | Kolom dihapus dari skema basis data, API, dan UI | System_Design.md Bagian 7.4 |
 | Perubahan anggota kelompok setelah hasil dikunci ditangani manual oleh Ketua Kelas di luar antarmuka aplikasi pada rilis 1.0, bukan lewat endpoint khusus | Proses operasional tim, bukan ditegakkan sistem | Diwarisi dari tahap analisis awal |
 | Moda perkuliahan (Luring/Daring) hanya bisa diubah Ketua Kelas atau PJ pemilik mata kuliah tersebut | Lapisan aplikasi (pastikanBolehKelolaMataKuliah) | Keputusan tambahan pasca Go Live |
+| Push notifikasi dikirim ke seluruh subscription aktif setiap tugas atau materi baru dibuat, terlepas dari jarak deadline/tanggalnya, dan kegagalan pengiriman tidak pernah menggagalkan pembuatan data | Lapisan aplikasi (tugas.service.js, materi.service.js) | Panduan_Tambahan_Notifikasi_Push.md |
 
 ---
 

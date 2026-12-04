@@ -2,6 +2,7 @@ const prisma = require('../../lib/prisma');
 const AppError = require('../../lib/AppError');
 const { pastikanBolehKelolaMataKuliah } = require('../../lib/otorisasiMataKuliah');
 const { deadlineSudahLewat } = require('../../lib/validasiDeadline');
+const { kirimKeSemuaSubscription } = require('../push-notifikasi/push.service');
 
 async function daftarTugas({ matkul, kategori }) {
   const where = {};
@@ -23,7 +24,20 @@ async function tambahTugas(data, user) {
     throw new AppError('Deadline tidak boleh sudah lewat', 400);
   }
 
-  return prisma.tugas.create({ data: { ...data, createdBy: user.id } });
+  const tugasBaru = await prisma.tugas.create({ data: { ...data, createdBy: user.id } });
+
+  try {
+    await kirimKeSemuaSubscription({
+      title: 'Tugas Baru',
+      body: `${tugasBaru.judul} (${tugasBaru.kategori === 'UJIAN' ? 'Ujian' : 'Tugas'})`,
+      url: '/tugas-materi',
+    });
+  } catch {
+    // Kegagalan pengiriman push tidak boleh menggagalkan pembuatan tugas,
+    // sesuai Keputusan Bagian 3 poin 5 pada Panduan_Tambahan_Notifikasi_Push.md
+  }
+
+  return tugasBaru;
 }
 
 async function ubahTugas(id, data, user) {
