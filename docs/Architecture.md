@@ -83,7 +83,8 @@ KelasKu/
 │       │   │   ├── kelas/
 │       │   │   ├── tugas-materi/
 │       │   │   ├── kelompok/
-│       │   │   └── kas/
+│       │   │   ├── kas/
+│       │   │   └── push-notifikasi/
 │       │   │       └── <modul>/
 │       │   │           ├── <modul>.routes.js
 │       │   │           ├── <modul>.controller.js
@@ -139,6 +140,7 @@ Pengelolaan status sesi login memakai Context API bawaan React, sementara pengam
 | `zod` | Validasi data masukan di sisi server |
 | `@prisma/client` | Klien untuk mengakses PostgreSQL lewat Prisma ORM |
 | `dotenv` | Pemuatan variabel lingkungan saat pengembangan lokal |
+| `web-push` | Pengiriman Web Push notification native memakai kunci VAPID |
 
 Modul `crypto` bawaan Node.js dipakai langsung untuk fungsi `randomInt` pada algoritma Fisher Yates, tanpa memerlukan package tambahan.
 
