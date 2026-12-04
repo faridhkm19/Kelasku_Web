@@ -5,7 +5,7 @@
 
 ## 1. Gambaran Umum Arsitektur
 
-KelasKu dibangun sebagai **aplikasi web konvensional (Single Page Application)** menggunakan **React di atas Vite**, bukan sebagai Progressive Web App dan tanpa dukungan kerja luring. Pendekatan ini dipilih karena seluruh pengguna KelasKu, baik Anggota maupun pengurus, mengakses aplikasi lewat peramban pada koneksi kampus atau rumah yang relatif stabil, berbeda dari kebutuhan kerja lapangan tanpa sinyal. Baik frontend maupun backend ditulis dengan **JavaScript biasa**, bukan TypeScript, sesuai batasan desain yang sudah ditetapkan tim pada tahap analisis.
+KelasKu dibangun sebagai **aplikasi web konvensional (Single Page Application)** menggunakan **React di atas Vite**, yang kini menyertakan manifest dan service worker minimal khusus untuk notifikasi push (bisa dipasang lewat "Add to Home Screen"), namun tetap tanpa dukungan kerja luring ataupun caching aset, batasan tersebut tidak berubah. Pendekatan ini dipilih karena seluruh pengguna KelasKu, baik Anggota maupun pengurus, mengakses aplikasi lewat peramban pada koneksi kampus atau rumah yang relatif stabil, berbeda dari kebutuhan kerja lapangan tanpa sinyal. Baik frontend maupun backend ditulis dengan **JavaScript biasa**, bukan TypeScript, sesuai batasan desain yang sudah ditetapkan tim pada tahap analisis.
 
 Struktur kode mengikuti pendekatan **arsitektur berlapis berbasis modul fitur**, yaitu kode dikelompokkan berdasarkan fitur bisnis (autentikasi, halaman utama, data kelas, tugas dan materi, pembagian kelompok, kas kelas), bukan dikelompokkan berdasarkan tipe teknis semata. Setiap modul di backend memisahkan tanggung jawabnya ke beberapa lapisan:
 
@@ -68,10 +68,13 @@ KelasKu/
 │   │   │   ├── context/                 <- AuthContext (token, peran pengguna)
 │   │   │   ├── routes/                  <- Definisi react-router dan pembatas akses per rute
 │   │   │   ├── styles/                  <- Konfigurasi Tailwind dan token desain
-│   │   │   ├── utils/                   <- Format tanggal, format rupiah, helper lain
+│   │   │   ├── utils/                   <- Format tanggal, format rupiah, pushNotifikasi.js, helper lain
 │   │   │   ├── App.jsx
 │   │   │   └── main.jsx                 <- Entry point React
 │   │   ├── public/
+│   │   │   ├── icons/                   <- Ikon aplikasi untuk Add to Home Screen & notifikasi push
+│   │   │   ├── manifest.json            <- Manifest web untuk Add to Home Screen
+│   │   │   └── service-worker.js        <- Service worker khusus push & notificationclick
 │   │   ├── index.html
 │   │   ├── vite.config.js
 │   │   └── tailwind.config.js
