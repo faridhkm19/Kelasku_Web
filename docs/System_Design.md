@@ -274,6 +274,18 @@ Tabel ini menggantikan kolom `role` tunggal yang sebelumnya ada di `users`, supa
 
 Primary key gabungan pada `(user_id, role)` mencegah peran yang sama tercatat dua kali untuk akun yang sama, sementara tetap mengizinkan satu akun memiliki beberapa baris dengan peran berbeda. Saat autentikasi, backend mengambil seluruh baris `user_roles` milik akun tersebut dan menuliskannya sebagai daftar peran pada token JWT, bukan nilai tunggal.
 
+### 2.14 push_subscription
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | SERIAL, PK | |
+| endpoint | TEXT, UNIQUE | Alamat endpoint push dari peramban pengguna |
+| p256dh | TEXT | Kunci publik enkripsi payload milik peramban |
+| auth | TEXT | Rahasia autentikasi subscription milik peramban |
+| created_at | TIMESTAMPTZ | Waktu subscription dibuat |
+
+Tabel ini sengaja tidak bertaut ke `users` karena notifikasi bersifat siaran untuk semua pengguna (termasuk Anggota tanpa akun), bukan personalisasi per pengguna.
+
 ---
 
 ## 3. Strategi Koneksi dan Pengelolaan Data
@@ -391,6 +403,13 @@ Permintaan spin pada kelompok yang sudah terkunci ditolak dengan kode 409 dan pe
 | PUT | /api/kas/transaksi/:id/batal | Bendahara | `{ alasan }` |
 
 Permintaan pencatatan pembayaran yang melanggar indeks unik parsial pada Bagian 2.9 ditangkap backend lewat kode error Prisma `P2002`, diterjemahkan menjadi respons 409 dengan pesan `"Pembayaran untuk mahasiswa ini pada bulan ini sudah tercatat"`, bukan meneruskan pesan teknis basis data ke klien.
+
+### 4.7 Notifikasi Push
+
+| Metode | Endpoint | Akses | Body Permintaan |
+|---|---|---|---|
+| POST | /api/notifikasi-push/subscribe | Publik | `{ endpoint, keys: { p256dh, auth } }` |
+| DELETE | /api/notifikasi-push/subscribe | Publik | `{ endpoint }` |
 
 ---
 

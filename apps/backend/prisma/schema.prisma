@@ -235,3 +235,13 @@ model KasTransaksi {
   @@index([kasBulanId, tanggal], name: "idx_transaksi_bulan")
   @@map("kas_transaksi")
 }
+
+model PushSubscription {
+  id        Int      @id @default(autoincrement())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("push_subscription")
+}
