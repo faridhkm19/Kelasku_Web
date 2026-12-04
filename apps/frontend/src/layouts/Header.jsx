@@ -42,7 +42,6 @@ function Header({ onToggleSidebar, notifikasi, onBukaNotifikasi }) {
           <Menu size={20} />
         </button>
         <div>
-          <p className="text-sm text-neutral-500">Halo!</p>
           <h1 className="text-xl font-bold text-neutral-900 md:text-2xl">{judul}</h1>
         </div>
       </div>
