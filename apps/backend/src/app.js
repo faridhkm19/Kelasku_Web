@@ -45,6 +45,7 @@ app.use('/api/mata-kuliah', require('./modules/kelas/mataKuliah.routes'));
 app.use('/api/dashboard', require('./modules/dashboard/dashboard.routes'));
 app.use('/api/tugas', require('./modules/tugas-materi/tugas.routes'));
 app.use('/api/materi', require('./modules/tugas-materi/materi.routes'));
+app.use('/api/notifikasi-push', require('./modules/push-notifikasi/push.routes'));
 app.use('/api/kelompok', require('./modules/kelompok/kelompok.routes'));
 app.use('/api/kas', require('./modules/kas/kas.routes'));
 
